@@ -15,6 +15,11 @@ SKILL = Path(__file__).resolve().parent
 
 
 class ProfileHistoryTest(unittest.TestCase):
+    def test_reuse_reviewers_prefer_distinct_models(self):
+        profiles = yaml.safe_load((SKILL / "profiles.yaml").read_text())["profiles"]
+        self.assertIn("sol", profiles["Library Reviewer"]["model"])
+        self.assertIn("opus", profiles["Code Reuse Reviewer"]["model"])
+
     def test_every_profile_can_record_an_outcome(self):
         catalogue = yaml.safe_load((SKILL / "profiles.yaml").read_text())
         self.assertEqual(catalogue["version"], 1)

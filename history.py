@@ -13,6 +13,7 @@ from uuid import uuid4
 ROLES = (
     "Advanced Implementer",
     "Architecture Reviewer",
+    "Code Reuse Reviewer",
     "Code Reviewer",
     "Codebase Explorer",
     "Debugger",
@@ -24,6 +25,7 @@ ROLES = (
     "Implementation Planner",
     "Implementer",
     "Issue Manager",
+    "Library Reviewer",
     "PR Summary Writer",
     "Product Designer",
     "Researcher",

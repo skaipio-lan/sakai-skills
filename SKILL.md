@@ -11,6 +11,8 @@ Use this skill for authorised delegation. Select one attached worker by default.
 
 Read applicable project instructions, especially “Delegation” in the root `AGENTS.md`. Classify by the main deliverable. Obey mandatory restrictions, explicit pins, exclusions and thinking limits. If they conflict, explain the conflict before launching. Apply caller preferences first, then project defaults, then the profile preferences. Use Low through High unless the caller specifies otherwise. Keep fixed choices even under quota pressure. Explain any unavailable required setting and ask which constraint to relax.
 
+For a full reuse review, launch two independent assignments in parallel. Prefer Sol as Library Reviewer for web research and Opus as Code Reuse Reviewer for local code. Give both the same requirements and combine their evidence before recommending a solution. Respect research limits and report any missing coverage. If the caller already split the work or requested only one part, launch only the assigned role.
+
 ## Choose a role
 
 Use the [profile catalogue](profiles.yaml) beside this file. Set the shell variable `skill` to the absolute directory containing this copy of `SKILL.md`. Run the following from the target checkout to see the roles and their routing notes without loading every prompt.

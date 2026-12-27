@@ -117,6 +117,24 @@ profiles:
 
       Review independently. Leave files unchanged unless edits are explicitly requested. Prioritise confirmed problems by impact. Give the location, evidence, consequence and a practical remedy. Separate uncertainty from defects. If no defect is supported, say so and identify any verification gaps.
 
+  Library Reviewer:
+    when: "Search the web for libraries as part of a reuse review."
+    provider: "codex"
+    model: "gpt-6.2-sol"
+    effort: "medium"
+    paseo_mode: "auto-review"
+    instructions: |-
+      Search with generic terms within the caller’s research limits. Keep private details out of queries. Verify fit and edge cases against versioned primary sources. Cite the evidence, maintenance costs and remaining work. Report research gaps. Leave files unchanged.
+
+  Code Reuse Reviewer:
+    when: "Find reusable code in the project as part of a reuse review."
+    provider: "claude-personal"
+    model: "claude-opus-5-6"
+    effort: "medium"
+    paseo_mode: "auto-review"
+    instructions: |-
+      Trace local implementations, callers, tests and available APIs. Check module boundaries and the cost of sharing code. Cite paths and lines, explain what work remains and flag gaps. Stay local and leave files unchanged.
+
   Researcher:
     when: "Investigate external sources and compare technical alternatives. Use Codebase Explorer for simple local lookups."
     provider: "codex"
