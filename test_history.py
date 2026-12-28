@@ -205,6 +205,19 @@ class PullRequestGroupingTest(GroupedCase):
                     self.assert_refuses("full commit", *self.arguments(
                         work, "short", *revision, phase=phase, role="Code Reviewer"))
 
+    def test_reviews_without_an_examined_commit_count_as_runs_only(self):
+        work = self.start()
+        reviewer = {"role": "Code Reviewer", "phase": "review"}
+        self.record(work, "local", "--revision", "none", **reviewer)
+        task = self.record(work, "interrupted", "--revision", "none", status="incomplete", **reviewer)
+        self.record(work, "quota", "--revision", "none", phase="recheck", status="failed", role="Code Reviewer")
+        summary = self.succeed("summary", work)
+        self.assertIn("Review rounds: 0", summary)
+        self.assertIn("| Code Reviewer | `claude-sonnet-5-6` | `medium` | 3 |", summary)
+        self.record(work, "retry", "--revision", "e" * 40, "--task", task, **reviewer)
+        self.assertEqual([row["round"] for row in self.rows()], [None, None, None, 1])
+        self.assertIn("Review rounds: 1", self.succeed("summary", work))
+
     # A launch that never started is a run, but neither an implementation attempt nor a review.
     def test_a_failed_launch_counts_only_as_a_run(self):
         work = self.start()
@@ -241,6 +254,12 @@ class PullRequestGroupingTest(GroupedCase):
         other = self.start(**{"--repo": "example/other"})
         self.succeed("link", other, "--pr", "41")
 
+
+    def test_link_identifies_damaged_metadata_without_risking_a_duplicate(self):
+        work, other = self.start(), self.start()
+        damaged = self.state / "work" / f"{other}.json"
+        damaged.write_text('{"repo":')
+        self.assert_refuses(f"cannot read {damaged}", "link", work, "--pr", "41")
 
     def test_a_run_is_refused_unless_it_fully_names_a_work_of_this_project(self):
         work = self.start()
@@ -340,6 +359,26 @@ class PullRequestGroupingTest(GroupedCase):
         self.record(work, "next")
         self.assertEqual(len(self.rows()), 2)
         self.assertIn("Implementation attempts: 1", self.succeed("summary", work))
+
+    def test_a_short_write_leaves_the_log_intact_for_a_retry(self):
+        work = self.start()
+        self.record(work, "first")
+        original = self.log().read_bytes()
+        # Limit only the child so the filesystem accepts just the first few bytes of the new row.
+        limit = len(original) + 10
+        command = [
+            sys.executable, "-B", "-c",
+            f"import resource, runpy, sys; resource.setrlimit(resource.RLIMIT_FSIZE, ({limit}, {limit})); "
+            "sys.argv.pop(0); runpy.run_path(sys.argv[0], run_name='__main__')",
+            str(SCRIPT), *self.arguments(work, "second"),
+        ]
+        result = subprocess.run(command, cwd=self.home, env={**os.environ, "HOME": str(self.home)},
+                                capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Incomplete history record", result.stderr)
+        self.assertEqual(self.log().read_bytes(), original)
+        self.record(work, "second")
+        self.assertEqual([row["run"] for row in self.rows()], ["first", "second"])
 
     def test_a_damaged_log_line_stops_grouping_without_hiding_or_changing_runs(self):
         work = self.start()

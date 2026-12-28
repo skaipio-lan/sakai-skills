@@ -91,7 +91,7 @@ def timestamp(value):
 
 
 def commit(value):
-    if value != "unknown" and not re.fullmatch("[0-9a-fA-F]{40}", value):
+    if value not in ("unknown", "none") and not re.fullmatch("[0-9a-fA-F]{40}", value):
         raise argparse.ArgumentTypeError("use the full commit SHA, all 40 characters")
     return value.lower()
 
@@ -146,6 +146,7 @@ def append(record, project):
         if size and os.pread(fd, 1, size - 1) != b"\n":
             payload = b"\n" + payload
         if os.write(fd, payload) != len(payload):
+            os.ftruncate(fd, size)
             raise OSError("Incomplete history record")
     finally:
         os.close(fd)
@@ -162,10 +163,15 @@ def check_version(record, name):
 
 
 def load_work(work):
+    path = work_path(work)
     try:
-        item = json.loads(work_path(work).read_text())
+        item = json.loads(path.read_text())
     except FileNotFoundError:
         sys.exit(f"history: there is no record of work {work}")
+    except (OSError, ValueError) as error:
+        sys.exit(f"history: cannot read {path}: {error}")
+    if not isinstance(item, dict):
+        sys.exit(f"history: cannot read {path}: expected a JSON object")
     check_version(item, f"work {work}")
     return item
 
@@ -213,9 +219,13 @@ def started_in(run, phases):
     return run["phase"] in phases and run["status"] != "launch_failed"
 
 
+def examined_commit(run):
+    return started_in(run, REVIEW_PHASES) and run["revision"] != "none"
+
+
 def reviewed_commits(runs):
     """Return each reviewed commit once, in the order the reviews were first recorded."""
-    return list(dict.fromkeys(run["revision"] for run in runs if started_in(run, REVIEW_PHASES)))
+    return list(dict.fromkeys(run["revision"] for run in runs if examined_commit(run)))
 
 
 def merge(row, facts):
@@ -249,7 +259,7 @@ def record_run(facts, project):
             replace(log_path(project), b"".join(lines))
         return row["task"]
     facts["task"] = facts["task"] or uuid4().hex
-    reviewing = started_in(facts, REVIEW_PHASES)
+    reviewing = examined_commit(facts)
     facts["round"] = reviewed_commits([*runs, facts]).index(facts["revision"]) + 1 if reviewing else None
     append({**facts, "time": now()}, project)
     return facts["task"]
@@ -351,7 +361,7 @@ def check_grouping(parser, grouping):
     if missing:
         parser.error("--work also needs " + ", ".join(missing))
     if started_in(grouping, REVIEW_PHASES) and grouping["revision"] in (None, "unknown"):
-        parser.error("A review or recheck needs the full commit SHA it examined, in --revision")
+        parser.error("Use --revision with the full commit SHA, or none if no commit was examined")
 
 
 def outcome_parser():
@@ -366,7 +376,7 @@ def outcome_parser():
     parser.add_argument("--phase", choices=PHASES)
     parser.add_argument("--status", choices=STATUSES)
     parser.add_argument("--thread", type=opaque_id, help="the thread that ran this assignment")
-    parser.add_argument("--revision", type=commit)
+    parser.add_argument("--revision", type=commit, help="full commit SHA, or none if no commit was examined")
     parser.add_argument("--started", type=timestamp)
     parser.add_argument("--finished", type=timestamp)
     parser.add_argument("--source", type=opaque_id, nargs="+", action="extend",

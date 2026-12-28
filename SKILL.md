@@ -105,7 +105,7 @@ work=$(python3 "$skill/history.py" start --repo OWNER/REPO --thread "$thread" \
   --model gpt-6.3-astra --effort high)
 ```
 
-Keep the work ID in private chat so you can resume. For an existing pull request, run `python3 "$skill/history.py" link "$work" --pr "$number"` before recording any run. If the pull request is already linked, use the original work ID reported by `link`.
+Keep the work ID in private chat so you can resume. Use the same repository name across handoffs. Check the PR number before linking because the recorder refuses to move a link. For an existing pull request, run `python3 "$skill/history.py" link "$work" --pr "$number"` before recording any run. If the pull request is already linked, use the original work ID reported by `link`.
 
 **After checking each run**, add the grouping options to the usual command. The result is the only record of that run, so never also record the run without `--work`. First verify that `HEAD` is the commit a reviewer examined.
 
@@ -122,7 +122,7 @@ task=$(python3 "$skill/history.py" --role "Code Reviewer" \
 - **Runs.** `--run` names one pass, such as a delegation ID. Add `:2` if the host reuses the ID for another pass. Repeating a run counts it once. A repeat may fill in an omitted or `unknown` fact but cannot change a known one, including `unverified`.
 - **Retries.** Use a new run ID and pass the earlier `--task "$task"`.
 - **Phases.** Use `discovery`, `implementation`, `correction`, `review` or `recheck`. Count each worker assignment once, even if it covers several review types. Record your own implementation or correction passes with the role `Coordinator`. On a correction, name the review findings behind it, for example `--source "review-a#2" "review-b#1"`.
-- **Reviews.** `review` and `recheck` need the full SHA of the examined commit in `--revision`. Reviews of one commit share a round. Record a review of uncommitted changes without `--work`.
+- **Reviews.** For `review` and `recheck`, give `--revision` the full SHA of the commit examined. Reviews of one commit share a round. If a reviewer stopped before examining a commit or reviewed only uncommitted changes, use `--revision none`. The run counts without adding a round.
 - **Status.** Use `completed`, `failed`, `incomplete` or `launch_failed`. A `launch_failed` run never started, so it counts as a run but not as an implementation attempt or review round. Record what you could not assess with `--spec unknown`, `--corrections unknown` and `--verification unverified`.
 - **Optional facts.** Omit `--thread`, `--started` or `--finished` when you cannot verify them. Times need a UTC offset.
 
