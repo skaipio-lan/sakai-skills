@@ -110,7 +110,7 @@ def identity(root, project=None, paseo=None):
 
 
 def state():
-    return Path.home() / ".local/state/my-delegate"
+    return Path.home() / ".local/state/sakai-delegate"
 
 
 def project_hash(project):

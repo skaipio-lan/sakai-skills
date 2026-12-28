@@ -18,7 +18,7 @@ class ProfileHistoryTest(unittest.TestCase):
     def test_reuse_reviewers_prefer_distinct_models(self):
         profiles = yaml.safe_load((SKILL / "profiles.yaml").read_text())["profiles"]
         self.assertIn("sol", profiles["Library Reviewer"]["model"])
-        self.assertIn("opus", profiles["Code Reuse Reviewer"]["model"])
+        self.assertRegex(profiles["Code Reuse Reviewer"]["model"], r"^claude-(opus|sonnet)-")
 
     def test_every_profile_can_record_an_outcome(self):
         catalogue = yaml.safe_load((SKILL / "profiles.yaml").read_text())
@@ -40,7 +40,7 @@ class ProfileHistoryTest(unittest.TestCase):
                         cwd=home, env={**os.environ, "HOME": home},
                         check=True, stdout=subprocess.DEVNULL,
                     )
-            log, = (Path(home) / ".local/state/my-delegate").glob("*.jsonl")
+            log, = (Path(home) / ".local/state/sakai-delegate").glob("*.jsonl")
             recorded = [json.loads(row)["role"] for row in log.read_text().splitlines()]
             self.assertCountEqual(recorded, profiles.keys())
 

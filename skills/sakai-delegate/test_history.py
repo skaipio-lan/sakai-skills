@@ -28,7 +28,7 @@ class HistoryCase(unittest.TestCase):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.home = Path(directory.name).resolve()
-        self.state = self.home / ".local/state/my-delegate"
+        self.state = self.home / ".local/state/sakai-delegate"
 
     def command(self, *arguments):
         return [sys.executable, "-B", str(SCRIPT), *arguments]

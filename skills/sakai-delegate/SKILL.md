@@ -1,5 +1,5 @@
 ---
-name: my-delegate
+name: sakai-delegate
 description: Use when the human requests delegation, a project delegation skill hands off work, or an authorised subagent needs a suitable model and thinking level under subscription limits.
 ---
 
@@ -13,7 +13,7 @@ When the project or human requests an assignment summary, [group runs by pull re
 
 Read applicable project instructions, especially “Delegation” in the root `AGENTS.md`. Classify by the main deliverable. Obey mandatory restrictions, explicit pins, exclusions and thinking limits. If they conflict, explain the conflict before launching. Apply caller preferences first, then project defaults, then the profile preferences. Use Low through High unless the caller specifies otherwise. Keep fixed choices even under quota pressure. Explain any unavailable required setting and ask which constraint to relax.
 
-For a full reuse review, launch two independent assignments in parallel. Prefer Sol as Library Reviewer for web research and Opus as Code Reuse Reviewer for local code. Give both the same requirements and combine their evidence before recommending a solution. Respect research limits and report any missing coverage. If the caller already split the work or requested only one part, launch only the assigned role.
+For a full reuse review, launch two independent assignments in parallel. Use the Library Reviewer profile for web research and the Code Reuse Reviewer profile for local code. Take each model and effort preference from the profile catalogue. Give both the same requirements and combine their evidence before recommending a solution. Respect research limits and report any missing coverage. If the caller already split the work or requested only one part, launch only the assigned role.
 
 ## Choose a role
 
@@ -91,7 +91,7 @@ See `--help` for the allowed values. Reuse the printed ID with `--task ID` for r
 
 For a sample of routine documentation reviews, independently check findings and some claims the reviewer passed over. Add `--claims CONFIRMED FALSE_ALARMS MISSED UNRESOLVED` for checked factual claims only. Omit counts for unchecked reviews. Separate editorial preferences from factual errors.
 
-Keep only structured outcomes, and the grouping facts below, in `~/.local/state/my-delegate/`. Exclude prompts, source, paths, transcripts and account data. Mark unverified results honestly. Disclose recording failures without repeating the work. Discuss outcomes by actual model and effort with the human. Never infer per-task cost from shared limits or change policy automatically.
+Keep only structured outcomes, and the grouping facts below, in `~/.local/state/sakai-delegate/`. Exclude prompts, source, paths, transcripts and account data. Mark unverified results honestly. Disclose recording failures without repeating the work. Discuss outcomes by actual model and effort with the human. Never infer per-task cost from shared limits or change policy automatically.
 
 ## Group runs by pull request
 
