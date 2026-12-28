@@ -9,6 +9,8 @@ Use this skill for authorised delegation. Select one attached worker by default.
 
 ## Establish the assignment
 
+When the project or human requests an assignment summary, [group runs by pull request](#group-runs-by-pull-request) before the first assignment. Reuse the same work ID throughout the change.
+
 Read applicable project instructions, especially “Delegation” in the root `AGENTS.md`. Classify by the main deliverable. Obey mandatory restrictions, explicit pins, exclusions and thinking limits. If they conflict, explain the conflict before launching. Apply caller preferences first, then project defaults, then the profile preferences. Use Low through High unless the caller specifies otherwise. Keep fixed choices even under quota pressure. Explain any unavailable required setting and ask which constraint to relax.
 
 For a full reuse review, launch two independent assignments in parallel. Prefer Sol as Library Reviewer for web research and Opus as Code Reuse Reviewer for local code. Give both the same requirements and combine their evidence before recommending a solution. Respect research limits and report any missing coverage. If the caller already split the work or requested only one part, launch only the assigned role.
@@ -76,7 +78,7 @@ Inspect the result, evidence and relevant changes yourself. Correct missing cont
 
 From the target project root, run the local recorder after checking each attempt, including failures. Record the selected profile name across hosts. Use `Native` for an unprofiled native worker or `Unknown` for an unlisted role. Supply actual model and effort IDs without provider prefixes, or `unknown` when unavailable. For T3, read the provider’s `executedModel` from the result. The `model` field identifies the request. Record `unknown` when execution evidence is missing.
 
-For example, record an ordinary change accepted after passing tests as follows.
+For a pull request summary, add the [grouping options](#group-runs-by-pull-request) to each outcome. Otherwise, record an ordinary change accepted after passing tests as follows.
 
 ```sh
 python3 "$skill/history.py" --role Implementer \
@@ -89,4 +91,48 @@ See `--help` for the allowed values. Reuse the printed ID with `--task ID` for r
 
 For a sample of routine documentation reviews, independently check findings and some claims the reviewer passed over. Add `--claims CONFIRMED FALSE_ALARMS MISSED UNRESOLVED` for checked factual claims only. Omit counts for unchecked reviews. Separate editorial preferences from factual errors.
 
-Keep only structured outcomes in `~/.local/state/my-delegate/`. Exclude prompts, source, paths, transcripts and account data. Mark unverified results honestly. Disclose recording failures without repeating the work. Discuss outcomes by actual model and effort with the human. Never infer per-task cost from shared limits or change policy automatically.
+Keep only structured outcomes, and the grouping facts below, in `~/.local/state/my-delegate/`. Exclude prompts, source, paths, transcripts and account data. Mark unverified results honestly. Disclose recording failures without repeating the work. Discuss outcomes by actual model and effort with the human. Never infer per-task cost from shared limits or change policy automatically.
+
+## Group runs by pull request
+
+Grouping is optional. Use it when the project or the human asks for a summary of the agents that worked on a pull request. Without it, record attempts as above. The history stays on this machine and is shared by the repository’s worktrees.
+
+**Before work starts**, create a work ID from the target checkout. Estimate the category and complexity once and keep the estimate. Use the project’s workflow version, or start at 1 if it has none. `--model` and `--effort` describe the initial coordinator, and `--thread` is the coordinator’s thread.
+
+```sh
+work=$(python3 "$skill/history.py" start --repo OWNER/REPO --thread "$thread" \
+  --workflow-version 1 --category code --complexity complex \
+  --model gpt-6.3-astra --effort high)
+```
+
+Keep the work ID in private chat so you can resume. For an existing pull request, run `python3 "$skill/history.py" link "$work" --pr "$number"` before recording any run. If the pull request is already linked, use the original work ID reported by `link`.
+
+**After checking each run**, add the grouping options to the usual command. The result is the only record of that run, so never also record the run without `--work`. First verify that `HEAD` is the commit a reviewer examined.
+
+```sh
+task=$(python3 "$skill/history.py" --role "Code Reviewer" \
+  --model claude-sonnet-5-6 --effort medium --category review --spec clear \
+  --complexity ordinary --verification review --corrections none \
+  --outcome accepted --reason none \
+  --work "$work" --run "$run" --phase review --status completed \
+  --revision "$(git rev-parse HEAD)" --thread "$run_thread" \
+  --started "$started" --finished "$finished")
+```
+
+- **Runs.** `--run` names one pass, such as a delegation ID. Add `:2` if the host reuses the ID for another pass. Repeating a run counts it once. A repeat may fill in an omitted or `unknown` fact but cannot change a known one, including `unverified`.
+- **Retries.** Use a new run ID and pass the earlier `--task "$task"`.
+- **Phases.** Use `discovery`, `implementation`, `correction`, `review` or `recheck`. Count each worker assignment once, even if it covers several review types. Record your own implementation or correction passes with the role `Coordinator`. On a correction, name the review findings behind it, for example `--source "review-a#2" "review-b#1"`.
+- **Reviews.** `review` and `recheck` need the full SHA of the examined commit in `--revision`. Reviews of one commit share a round. Record a review of uncommitted changes without `--work`.
+- **Status.** Use `completed`, `failed`, `incomplete` or `launch_failed`. A `launch_failed` run never started, so it counts as a run but not as an implementation attempt or review round. Record what you could not assess with `--spec unknown`, `--corrections unknown` and `--verification unverified`.
+- **Optional facts.** Omit `--thread`, `--started` or `--finished` when you cannot verify them. Times need a UTC offset.
+
+`--category` and `--complexity` on a run describe that assignment. The summary shows the estimates given to `start`.
+
+**When publishing**, generate the summary for the draft, then link a new pull request as soon as it has a number. Regenerate the summary whenever the counts change.
+
+```sh
+python3 "$skill/history.py" summary "$work"
+python3 "$skill/history.py" link "$work" --pr "$number"
+```
+
+Only the output of `summary` is meant for publication. Check it first. The history files, IDs, times and findings stay private. If recording fails or the history is incomplete, report the gap privately. Use verified facts from chat if the project allows a manual summary. Omit totals you cannot verify.
