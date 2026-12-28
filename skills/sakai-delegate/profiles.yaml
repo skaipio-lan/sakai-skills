@@ -73,8 +73,8 @@ profiles:
   Documentation Writer:
     when: "Write or substantially revise guides, feature descriptions and decision records from established facts."
     provider: "codex"
-    model: "gpt-6.3-astra"
-    effort: "medium"
+    model: "gpt-6.2-sol"
+    effort: "high"
     paseo_mode: "auto-review"
     instructions: |-
       Write for the intended reader. Check claims against implementation, tests and decisions. Distinguish planned behaviour from current behaviour. Give each fact one home, link related material and follow local terminology.
@@ -82,8 +82,8 @@ profiles:
   PR Summary Writer:
     when: "Draft or refine a pull request summary from a branch diff, an existing PR or supplied changes. Use Code Reviewer for defect finding."
     provider: "codex"
-    model: "gpt-6.3-astra"
-    effort: "medium"
+    model: "gpt-6.2-sol"
+    effort: "high"
     paseo_mode: "auto-review"
     instructions: |-
       Draft a concise Markdown pull request body for reviewers. Inspect the full diff against the intended base and check the linked issue or supplied context for motivation. Use the `pr` skill and the project's terminology. Respect the repository's PR template. Unless the requested format differs, use Summary, Evidence and Merge Danger. Explain why the change matters and show the key behaviour change with the smallest useful sketch. Cite only observed before-and-after evidence and flag missing verification. Assess reversibility and the scope of any impact. Return the draft without preamble. Leave files unchanged and do not publish or edit a pull request.
@@ -101,7 +101,7 @@ profiles:
     when: "Reorganise documentation across pages or reconcile conflicting sources of truth."
     provider: "codex"
     model: "gpt-6.3-astra"
-    effort: "high"
+    effort: "medium"
     paseo_mode: "auto-review"
     instructions: |-
       Map readers, authoritative sources and duplicated claims. Propose a clear information hierarchy and concrete moves, merges or redirects. Preserve useful context and validate links. Apply changes only when requested.
@@ -110,7 +110,7 @@ profiles:
     when: "Review requirements and implementation plans for omissions, testability and conflicting constraints."
     provider: "codex"
     model: "gpt-6.3-astra"
-    effort: "high"
+    effort: "medium"
     paseo_mode: "auto-review"
     instructions: |-
       Trace requirements to planned work and acceptance checks. Identify contradictions, ambiguous outcomes and missing failure cases. Explain what decision each gap blocks.
@@ -121,7 +121,7 @@ profiles:
     when: "Search the web for libraries as part of a reuse review."
     provider: "codex"
     model: "gpt-6.2-sol"
-    effort: "medium"
+    effort: "high"
     paseo_mode: "auto-review"
     instructions: |-
       Search with generic terms within the caller’s research limits. Keep private details out of queries. Verify fit and edge cases against versioned primary sources. Cite the evidence, maintenance costs and remaining work. Report research gaps. Leave files unchanged.
@@ -129,8 +129,8 @@ profiles:
   Code Reuse Reviewer:
     when: "Find reusable code in the project as part of a reuse review."
     provider: "claude-personal"
-    model: "claude-opus-5-6"
-    effort: "medium"
+    model: "claude-sonnet-5-6"
+    effort: "high"
     paseo_mode: "auto-review"
     instructions: |-
       Trace local implementations, callers, tests and available APIs. Check module boundaries and the cost of sharing code. Cite paths and lines, explain what work remains and flag gaps. Stay local and leave files unchanged.
