@@ -14,7 +14,7 @@ Check the reviewer's claim against the code before agreeing or disagreeing. When
 
 No heading or tag. The reviewer has their own comment in front of them, so answer it without restating it. One or two sentences for each part that applies:
 
-- **Changed:** what now happens, with the fixing commit's short hash, for example `(3a0a44f1)`, so the reviewer can check it. The commit must be on the pushed PR branch, or the link is dead.
+- **Changed:** what now happens, with the fixing commit's short hash, for example `(abc1234)`, so the reviewer can check it. The commit must be on the pushed PR branch, or the link is dead.
 - **Not changed:** why, and what covers the case instead (a follow-up PR, an issue, an assumption the code relies on).
 - **Left open:** a limit of the fix, when the reviewer would otherwise assume the case is covered.
 

@@ -1,7 +1,7 @@
 # Sakai skills
 
-This local Git checkout is the source for personal skills. Edit the files under
-`skills/` and keep this repository local.
+Five skills for Codex and Claude that help with code review, pull requests,
+issue triage and delegation.
 
 | Skill | Purpose |
 | --- | --- |
@@ -11,16 +11,13 @@ This local Git checkout is the source for personal skills. Edit the files under
 | [sakai-pr-comment](skills/sakai-pr-comment/SKILL.md) | Draft findings and replies, then post approved comments. |
 | [sakai-pr-review](skills/sakai-pr-review/SKILL.md) | Review a diff for bugs, standards and compliance with the spec. |
 
-The two PR review installations were identical. The three-axis PR review and
-five-axis code review have distinct briefs. Downloaded skills (including
-`retro` from `mattpocock/skills`), Paseo's bundled skills, built-ins, synced
-skills and project-specific skills stay with their existing owners.
-
 ## Install locally
 
-Run from the checkout with Python 3.11 or newer.
+Use Git and Python 3.11 or newer on a Unix-like system with symlink support.
 
 ```sh
+git clone https://github.com/skaipio-lan/sakai-skills.git
+cd sakai-skills
 ./install.py
 ./install.py --check
 ```
@@ -42,6 +39,48 @@ project instructions, scripts and saved prompts that use the old commands
 or paths. For example, use `$sakai-delegate` in Codex or `/sakai-delegate` in
 Claude. There are no aliases for the old commands.
 
+## Customise delegation profiles
+
+The installer creates symlinks, so editing the installed
+[profiles.yaml](skills/sakai-delegate/profiles.yaml) changes the checkout.
+Create a personal copy outside Git with the following command.
+
+```sh
+sh ~/.agents/skills/sakai-delegate/profiles.sh --init
+```
+
+Edit the file at the printed path. It defaults to
+`~/.config/sakai-delegate/profiles.yaml` and honours an absolute
+`XDG_CONFIG_HOME`. Repeating `--init` preserves an existing copy. If you
+copied the skill to another location, use the script in that directory.
+
+Change the provider, model, effort or instructions for any role. Keep the
+existing role names for the history recorder and preserve the two-space
+indentation and unquoted role headings used by the lookup script.
+Check the result by listing the roles and reading one in full.
+
+```sh
+sh ~/.agents/skills/sakai-delegate/profiles.sh
+sh ~/.agents/skills/sakai-delegate/profiles.sh "Code Reuse Reviewer"
+```
+
+The personal file replaces the entire catalogue across projects. Changes
+take effect on the next lookup. After updating the skill, compare your copy
+with the bundled file to pick up new roles or instructions. Move the personal
+file aside to resume using the bundled defaults.
+
+## Third-party skills
+
+Two bundled `sakai-delegate` profiles reference separately installed skills.
+The installer only links the Sakai skills. Make the following skills available
+to the worker using the profile or customise the profile to use your own tools.
+
+| Profile | Skill | Source | Use |
+| --- | --- | --- | --- |
+| PR Summary Writer | `pr` | [mattpocock/skills](https://github.com/mattpocock/skills) | Required by the default instructions for drafting PR bodies. |
+| Product Designer | `grill-me` | [mattpocock/skills](https://github.com/mattpocock/skills) | Optional planning aid. The installed `grill-me` forwards to `grilling` from the same collection. |
+| Product Designer | `brainstorming` | [obra/superpowers](https://github.com/obra/superpowers) | Optional help exploring designs. |
+
 ## Local data
 
 Run the installer before using the recorder. On a machine with existing
@@ -50,10 +89,7 @@ Keep the original data directory and its lock in place. If both paths contain
 separate histories, the installer stops. Back up and reconcile them privately.
 On a fresh machine, the recorder creates the new directory on first use.
 
-[profiles.yaml](skills/sakai-delegate/profiles.yaml) controls model and effort
-preferences. Inspect `git diff` before staging changes so local preferences
-stay separate from intentional catalogue changes. Keep logs, account data,
-credentials and backups outside the checkout.
+Keep logs, account data, credentials and backups outside the checkout.
 
 ## Add or change a skill
 
@@ -62,12 +98,12 @@ Create `skills/sakai-<name>/SKILL.md` with a matching YAML `name` and a
 entry point, use relative links and update cross-references. Run the installer
 for new skills. Existing links pick up file edits directly.
 
-Run both suites with a Python interpreter that includes PyYAML. On this host
-the system interpreter provides it. The tests use temporary homes.
+Run both suites with a Python interpreter that includes PyYAML.
+The tests use temporary homes.
 
 ```sh
-/usr/bin/python3 -B -m unittest test_install
-/usr/bin/python3 -B -m unittest discover -s skills/sakai-delegate
+python3 -B -m unittest test_install
+python3 -B -m unittest discover -s skills/sakai-delegate
 ./install.py --check
 ```
 

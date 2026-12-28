@@ -17,19 +17,23 @@ For a full reuse review, launch two independent assignments in parallel. Use the
 
 ## Choose a role
 
-Use the [profile catalogue](profiles.yaml) beside this file. Set the shell variable `skill` to the absolute directory containing this copy of `SKILL.md`. Run the following from the target checkout to see the roles and their routing notes without loading every prompt.
+Set `skill` to the absolute directory containing this copy of `SKILL.md`. Use [profiles.sh](profiles.sh) for both lookups. It reads the user's complete catalogue at `${XDG_CONFIG_HOME:-$HOME/.config}/sakai-delegate/profiles.yaml` when present and otherwise uses the [bundled defaults](profiles.yaml). Only run `sh "$skill/profiles.sh" --init` when the user asks to create a personal copy.
+
+List roles and routing notes from the target checkout without loading every prompt.
 
 ```sh
-grep -E '^  [^ ]|^    when:' "$skill/profiles.yaml"
+sh "$skill/profiles.sh"
 ```
 
 Read the selected entry in full. For example, this command reads the Implementer profile through the end of its instructions, including paragraph breaks.
 
 ```sh
-awk '/^  [^ ]/ { show = ($0 == "  Implementer:") } show' "$skill/profiles.yaml"
+sh "$skill/profiles.sh" "Implementer"
 ```
 
-Use the role’s `instructions` within the assignment’s authority and project rules. The provider, model and effort are preferences. Keep the role when substituting a verified, eligible model. If the catalogue is unavailable, report the gap and use the project’s standalone selection rules without calling this skill again.
+Use the role’s `instructions` within the assignment’s authority and project rules. The provider, model and effort are preferences. Keep the role when substituting a verified, eligible model. If the catalogue or requested role is unavailable, report the gap and use the project’s standalone selection rules without calling this skill again.
+
+If the selected profile requires a third-party skill, check that the worker has access to it and flag any gap. Treat suggestions as optional.
 
 Assess remaining decisions, intrinsic complexity and impact of mistakes. Low suits prescribed changes with obvious checks. Medium suits ordinary decisions. High suits ambiguity, interacting invariants and difficult verification. A precise plan for a risky migration still warrants High. A ready specification grants no permission to implement or publish.
 
@@ -59,13 +63,13 @@ Call `delegate_task` with the complete handoff in `task`. The child receives no 
 
 - Set `target.providerInstanceId` and `target.model` from the destination catalogue. For `target.options`, use the advertised effort option ID as the key and a supported value.
 - Put the profile name in `title`. Omit `role` or use a supported T3 category.
-- Inherit permissions by default. Never translate `paseo_mode` into extra access.
+- Inherit permissions by default.
 
 Keep the returned task ID. Use a completed result immediately. For a pending question, answer only from existing instructions or ask the human. Surface pending approvals to the human. A wait timeout leaves the child running. While work continues, let T3 notify you and then retrieve the result with `task_status`.
 
 ### Other hosts
 
-- **Paseo.** When T3 delegation is unavailable and Paseo is the selected host, check current models, options and account limits. Use `create_agent` with the verified `provider/model`, assignment in `initialPrompt`, and the selected instructions in `settings.systemPrompt`. Apply supported and authorised `settings.modeId` and `settings.thinkingOptionId` from `paseo_mode` and `effort`.
+- **Paseo.** When T3 delegation is unavailable and Paseo is the selected host, check current models, options and account limits. Use `create_agent` with the verified `provider/model`, assignment in `initialPrompt`, and the selected instructions in `settings.systemPrompt`. Set `settings.thinkingOptionId` from `effort` when supported and authorised.
 - **Native.** When neither route fits, use an eligible native worker with the same handoff. Explain any unverified preferences. Stop if a mandatory constraint cannot be met.
 
 ### Verify the outcome

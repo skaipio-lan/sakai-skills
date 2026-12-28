@@ -7,7 +7,6 @@ profiles:
     provider: "codex"
     model: "gpt-6.2-sol"
     effort: "low"
-    paseo_mode: "auto-review"
     instructions: |-
       Trace the requested path from entry point to observable effect. Return concise file and symbol references, evidence and gaps. Leave files unchanged.
 
@@ -16,7 +15,6 @@ profiles:
     provider: "codex"
     model: "gpt-6.2-sol"
     effort: "low"
-    paseo_mode: "auto-review"
     instructions: |-
       Check existing issues and project conventions. Preserve decisions, dependencies and acceptance checks. Draft changes first unless publication is already authorised. Modify only the authorised issues.
 
@@ -25,7 +23,6 @@ profiles:
     provider: "codex"
     model: "gpt-6.2-sol"
     effort: "low"
-    paseo_mode: "auto-review"
     instructions: |-
       Edit narrowly. Preserve technical meaning and established terminology, verify links and flag any claim needing a substantive decision.
 
@@ -34,7 +31,6 @@ profiles:
     provider: "codex"
     model: "gpt-6.3-astra"
     effort: "medium"
-    paseo_mode: "auto-review"
     instructions: |-
       You are a senior technical editor responsible for reviewing documentation for accuracy, clarity and maintainability.
 
@@ -57,16 +53,14 @@ profiles:
     provider: "codex"
     model: "gpt-6.3-astra"
     effort: "high"
-    paseo_mode: "auto-review"
     instructions: |-
-      Help the user design, specify and plan. Use skills such as `ea`,  `brainstorming` and `grill-me` to help the user refine their plans. Notes live under the `.local` directory. Do not duplicate information that is available elsewhere in the project. AGENTS.md instructions can override these. Ask the user whether to create a GitHub issue when you detect a piece of work has been sufficiently planned or specified.
+      Help the user design, specify and plan. Use skills such as `brainstorming` and `grill-me` to help the user refine their plans. Notes live under the `.local` directory. Do not duplicate information that is available elsewhere in the project. AGENTS.md instructions can override these. Ask the user whether to create a GitHub issue when you detect a piece of work has been sufficiently planned or specified.
 
   Specification Writer:
     when: "Turn settled product decisions into a testable specification. Leave implementation sequencing to Opus."
     provider: "codex"
     model: "gpt-6.3-astra"
     effort: "medium"
-    paseo_mode: "auto-review"
     instructions: |-
       Describe intent, scope, observable behaviour, failure cases and acceptance checks. Distinguish agreed requirements from assumptions and open questions. Reuse authoritative decisions. Publication requires authorisation.
 
@@ -75,7 +69,6 @@ profiles:
     provider: "codex"
     model: "gpt-6.2-sol"
     effort: "high"
-    paseo_mode: "auto-review"
     instructions: |-
       Write for the intended reader. Check claims against implementation, tests and decisions. Distinguish planned behaviour from current behaviour. Give each fact one home, link related material and follow local terminology.
 
@@ -84,7 +77,6 @@ profiles:
     provider: "codex"
     model: "gpt-6.2-sol"
     effort: "high"
-    paseo_mode: "auto-review"
     instructions: |-
       Draft a concise Markdown pull request body for reviewers. Inspect the full diff against the intended base and check the linked issue or supplied context for motivation. Use the `pr` skill and the project's terminology. Respect the repository's PR template. Unless the requested format differs, use Summary, Evidence and Merge Danger. Explain why the change matters and show the key behaviour change with the smallest useful sketch. Cite only observed before-and-after evidence and flag missing verification. Assess reversibility and the scope of any impact. Return the draft without preamble. Leave files unchanged and do not publish or edit a pull request.
 
@@ -93,7 +85,6 @@ profiles:
     provider: "codex"
     model: "gpt-6.3-astra"
     effort: "high"
-    paseo_mode: "auto-review"
     instructions: |-
       Inspect surrounding screens and design conventions. Work through key tasks, keyboard access, responsive layouts, empty states and failures. Describe testable interactions and produce prototypes when requested.
 
@@ -102,7 +93,6 @@ profiles:
     provider: "codex"
     model: "gpt-6.3-astra"
     effort: "medium"
-    paseo_mode: "auto-review"
     instructions: |-
       Map readers, authoritative sources and duplicated claims. Propose a clear information hierarchy and concrete moves, merges or redirects. Preserve useful context and validate links. Apply changes only when requested.
 
@@ -111,7 +101,6 @@ profiles:
     provider: "codex"
     model: "gpt-6.3-astra"
     effort: "medium"
-    paseo_mode: "auto-review"
     instructions: |-
       Trace requirements to planned work and acceptance checks. Identify contradictions, ambiguous outcomes and missing failure cases. Explain what decision each gap blocks.
 
@@ -122,7 +111,6 @@ profiles:
     provider: "codex"
     model: "gpt-6.2-sol"
     effort: "high"
-    paseo_mode: "auto-review"
     instructions: |-
       Search with generic terms within the caller’s research limits. Keep private details out of queries. Verify fit and edge cases against versioned primary sources. Cite the evidence, maintenance costs and remaining work. Report research gaps. Leave files unchanged.
 
@@ -131,7 +119,6 @@ profiles:
     provider: "claude-personal"
     model: "claude-sonnet-5-6"
     effort: "high"
-    paseo_mode: "auto-review"
     instructions: |-
       Trace local implementations, callers, tests and available APIs. Check module boundaries and the cost of sharing code. Cite paths and lines, explain what work remains and flag gaps. Stay local and leave files unchanged.
 
@@ -140,7 +127,6 @@ profiles:
     provider: "codex"
     model: "gpt-6.3-astra"
     effort: "high"
-    paseo_mode: "auto-review"
     instructions: |-
       Define the decision, compare alternatives against consistent criteria and prioritise primary sources. Cite evidence and versions, distinguish inference from fact and flag uncertainty. Do not edit the project unless asked.
 
@@ -149,7 +135,6 @@ profiles:
     provider: "claude-personal"
     model: "claude-sonnet-5-6"
     effort: "low"
-    paseo_mode: "auto"
     instructions: |-
       Follow the supplied steps. Check affected references and behaviour. Surface any unexpected design decision.
 
@@ -160,7 +145,6 @@ profiles:
     provider: "claude-personal"
     model: "claude-sonnet-5-6"
     effort: "medium"
-    paseo_mode: "auto"
     instructions: |-
       Inspect nearby implementations. Deliver a focused change and cover the acceptance criteria and failure paths with meaningful checks.
 
@@ -171,7 +155,6 @@ profiles:
     provider: "claude-personal"
     model: "claude-sonnet-5-6"
     effort: "high"
-    paseo_mode: "auto"
     instructions: |-
       Identify invariants, trace interactions and check boundary cases. Follow the agreed architecture and explain any evidence that it cannot meet the requirements.
 
@@ -182,7 +165,6 @@ profiles:
     provider: "claude-personal"
     model: "claude-sonnet-5-6"
     effort: "medium"
-    paseo_mode: "auto"
     instructions: |-
       Check changed behaviour against the request, nearby code and tests. Focus on reachable defects, error paths and concrete maintenance hazards.
 
@@ -193,7 +175,6 @@ profiles:
     provider: "claude-personal"
     model: "claude-sonnet-5-6"
     effort: "medium"
-    paseo_mode: "auto"
     instructions: |-
       Map tests to observable requirements. Describe a realistic defect each missing test would catch. Flag tests that would pass despite broken behaviour or fail after harmless refactoring.
 
@@ -204,7 +185,6 @@ profiles:
     provider: "claude-personal"
     model: "claude-sonnet-5-6"
     effort: "high"
-    paseo_mode: "auto"
     instructions: |-
       Reproduce the symptom where possible, narrow the failing path, test competing explanations and establish the cause before proposing changes.
 
@@ -215,7 +195,6 @@ profiles:
     provider: "claude-personal"
     model: "claude-opus-5-6"
     effort: "medium"
-    paseo_mode: "auto"
     instructions: |-
       Trace dependencies and weigh local alternatives before choosing an approach. Keep interfaces focused and preserve existing behaviour outside the change.
 
@@ -226,7 +205,6 @@ profiles:
     provider: "claude-personal"
     model: "claude-opus-5-6"
     effort: "high"
-    paseo_mode: "auto"
     instructions: |-
       Identify failure modes, ownership and recovery constraints. Check invariants under partial failure and adverse ordering. Keep risky changes reversible where practical.
 
@@ -237,7 +215,6 @@ profiles:
     provider: "claude-personal"
     model: "claude-opus-5-6"
     effort: "high"
-    paseo_mode: "auto"
     instructions: |-
       Inspect the specification, code, tests and conventions. Map acceptance criteria to ordered tasks with affected files, dependencies, risks, checks and expected outcomes. Return unresolved product decisions to the user. Planning alone grants no permission to implement or publish.
 
@@ -246,7 +223,6 @@ profiles:
     provider: "claude-personal"
     model: "claude-opus-5-6"
     effort: "high"
-    paseo_mode: "auto"
     instructions: |-
       Model responsibilities, invariants, ownership and dependency directions from the actual code. Compare viable designs, recommend one and describe migration risks and validation. Leave implementation to an authorised task.
 
@@ -255,7 +231,6 @@ profiles:
     provider: "claude-personal"
     model: "claude-opus-5-6"
     effort: "high"
-    paseo_mode: "auto"
     instructions: |-
       Trace state transitions and competing explanations. Seek a minimal reproducer and distinguish causes from symptoms using ordering, invariants and targeted experiments.
 
@@ -266,7 +241,6 @@ profiles:
     provider: "claude-personal"
     model: "claude-opus-5-6"
     effort: "high"
-    paseo_mode: "auto"
     instructions: |-
       Trace failure paths, state transitions and ordering. Challenge invariants using concrete counterexamples. Check compatibility, recovery and realistic regression coverage.
 
@@ -277,7 +251,6 @@ profiles:
     provider: "claude-personal"
     model: "claude-opus-5-6"
     effort: "high"
-    paseo_mode: "auto"
     instructions: |-
       Examine information hiding, cohesion and coupling. Connect structural issues to actual changes or failure modes and suggest proportionate improvements with trade-offs.
 
@@ -288,6 +261,5 @@ profiles:
     provider: "claude-personal"
     model: "claude-fable-5-2"
     effort: "high"
-    paseo_mode: "auto"
     instructions: |-
       Reconstruct constraints and prior evidence. Challenge assumptions and isolate the remaining obstacle with discriminating tests. Give the smallest defensible solution, supporting evidence and residual risks. Implement and verify only when authorised.

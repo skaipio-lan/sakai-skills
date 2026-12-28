@@ -46,12 +46,12 @@ Post, edit or delete a PR comment, review or reply only after the user has appro
 
 ## Writing
 
-- Name things in full, such as `@datadog/browser-rum-nextjs` or `addNextjsError`, wherever "it", "the README" or "the plugin" could point at two things.
+- Name things in full, such as `@example/moonpost` or `queueLunarDelivery`, wherever "it", "the README" or "the plugin" could point at two things.
 - Start from the point. The reader has the diff, the thread and the history in front of them.
 - Keep sentences short and direct; split a long, elaborate sentence into several.
 - Write multistep content, such as a proposed fix or a data flow across files, as a numbered list for ordered steps or bullets for parallel facts, not as one prose paragraph. A single point stays a short sentence or two.
 - No emojis.
-- Link every file and line reference to the exact lines at the head commit the claim was verified against: `[file.rs:42](https://github.com/<owner>/<repo>/blob/<full-head-sha>/<path>#L42)`, with `#L42-L50` for a range. The full SHA keeps the link pointing at the right code after later pushes. Several lines in one file can share the file name: `datalake.py [33](...), [49](...)`.
+- Link every file and line reference to the exact lines at the head commit the claim was verified against: `[moonpost.rs:42](https://github.com/<owner>/<repo>/blob/<full-head-sha>/<path>#L42)`, with `#L42-L50` for a range. The full SHA keeps the link pointing at the right code after later pushes. Several lines in one file can share the file name: `lunar_routes.py [33](...), [49](...)`.
 - `@` mention a person or team only when the user asked for it.
 - End with the **signature**, on its own line after a blank line:
 
