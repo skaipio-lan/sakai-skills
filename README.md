@@ -1,12 +1,13 @@
 # Sakai skills
 
-Five skills for Codex and Claude that help with code review, pull requests,
-issue triage and delegation.
+Six skills for Codex and Claude that help with code review, pull requests,
+issue triage, delegation and editing prose.
 
 | Skill | Purpose |
 | --- | --- |
 | [sakai-code-review](skills/sakai-code-review/SKILL.md) | Review bugs, standards, scope, tests and readiness, then give a merge verdict. |
 | [sakai-delegate](skills/sakai-delegate/SKILL.md) | Select workers for authorised assignments and record outcomes. |
+| [sakai-humanize](skills/sakai-humanize/SKILL.md) | Edit AI-sounding prose while preserving the writer's voice and meaning. |
 | [sakai-issue-audit](skills/sakai-issue-audit/SKILL.md) | Audit open issues on explicit request. |
 | [sakai-pr-comment](skills/sakai-pr-comment/SKILL.md) | Draft findings and replies, then post approved comments. |
 | [sakai-pr-review](skills/sakai-pr-review/SKILL.md) | Review a diff for bugs, standards and compliance with the spec. |
@@ -34,7 +35,8 @@ When moving this checkout or retiring a skill, remove only links you have
 verified point to the old location. Run the installer again and start a fresh
 session to refresh cached skill lists.
 
-Each former `my-` command now uses `sakai-` with the same suffix. Update
+The former `my-humanizer` command is now `sakai-humanize`. Other former
+`my-` commands now use `sakai-` with the same suffix. Update
 project instructions, scripts and saved prompts that use the old commands
 or paths. For example, use `$sakai-delegate` in Codex or `/sakai-delegate` in
 Claude. There are no aliases for the old commands.

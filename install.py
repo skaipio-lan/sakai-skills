@@ -30,10 +30,14 @@ def install(home, check):
     for entry in sources:
         source = entry.parent
         name = source.name
+        old_names = [name.replace("sakai-", "my-", 1)]
+        if name == "sakai-humanize":
+            old_names.append("my-humanizer")
         for root in [*roots, home / ".codex/skills"]:
-            old = root / ("my-" + name[len("sakai-"):])
-            if old.exists() or old.is_symlink():
-                conflicts.append(old)
+            for old_name in old_names:
+                old = root / old_name
+                if old.exists() or old.is_symlink():
+                    conflicts.append(old)
         duplicate = home / ".codex/skills" / name
         if duplicate.exists() or duplicate.is_symlink():
             conflicts.append(duplicate)

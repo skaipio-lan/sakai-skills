@@ -65,6 +65,15 @@ class InstallationTest(unittest.TestCase):
         self.assertFalse(existing.is_symlink())
         self.assertFalse(self.shared.exists())
 
+    def test_legacy_humanizer_blocks_duplicate_registration(self):
+        old = self.shared / "my-humanizer"
+        old.mkdir(parents=True)
+        result = self.run_script(ROOT / "install.py", check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(str(old), result.stderr)
+        self.assertTrue(old.is_dir())
+        self.assertFalse((self.shared / "sakai-humanize").is_symlink())
+
     def test_existing_history_remains_readable_and_writable(self):
         script = SKILLS / "sakai-delegate/history.py"
         work = self.run_script(

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sakai Humanize"
+  short_description: "Make AI-written text sound like the writer"
+  default_prompt: "Use $sakai-humanize to rewrite this text in my voice without changing its facts."
