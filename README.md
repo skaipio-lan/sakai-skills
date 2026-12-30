@@ -48,9 +48,11 @@ Invoke `$sakai-retro` in Codex or `/sakai-retro` in Claude. Default to the
 current session or supply a PR number, PR URL or thread ID. For example,
 `/sakai-retro #42 --no-save` reviews PR 42 without saving a record.
 
-The private report ranks findings by impact and recurrence. It can use
-T3 Code, GitHub and `sakai-delegate` history when available. It drafts
-issues and amendments for your review. Filing and fixes are separate requests.
+The [private report](skills/sakai-retro/references/report-template.md) shows
+which skills agents loaded and how they used them. It ranks improvements by
+impact and recurrence, then drafts issues and amendments for your review.
+It can use T3 Code, GitHub and `sakai-delegate` history when available.
+Filing and fixes are separate requests.
 
 Saving is off by default. Use `--save` once or set `save = true` in
 `~/.config/sakai-retro/config.toml` for future runs. Explicit flags win.

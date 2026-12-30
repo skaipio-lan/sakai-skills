@@ -23,6 +23,16 @@ Compare the request with the outcome. Trace surprises through the conversation, 
 
 Disclose material gaps and continue. Leave unknowns unknown.
 
+## Check skill use
+
+For each agent, distinguish **available** (listed), **loaded** (instructions received) and **applied** (guidance followed in practice). Compare the instructions with the agent's actions. Exclude loads made solely for this retrospective.
+
+- Did a relevant skill go overlooked? Check its trigger and invocation policy at the time. Expect manual-only skills only when requested.
+- Did unnecessary or repeated loads consume context? Did overlapping or conflicting guidance cause rework?
+- Would a clearer description or invocation example have changed the outcome?
+
+An announcement alone proves neither loading nor use. Mark gaps as unknown.
+
 ## Find the cause
 
 Ground each proposed change in session evidence. Include significant risks and successes worth repeating. Exclude personal coaching and general repository audits.
@@ -35,8 +45,6 @@ Separate confirmed causes from hypotheses. Prefer the simplest reliable fix. Try
 
 ## Report privately
 
-Lead with what matters. Group symptoms by cause. Rank by **impact and likelihood of recurrence** alone.
+Use the [report template](references/report-template.md). Group symptoms by cause. Rank by **impact and likelihood of recurrence** alone. If nothing warrants improvement, say so.
 
-For each finding give **priority**, **observation**, **root cause**, **recommendation** and **disposition**. Include a sanitised draft for each new issue or amendment. Summarise already covered and resolved items briefly. If nothing warrants improvement, say so.
-
-When enabled, save the structured record and report its ID or any failure. End with numbered follow-ups, if any. Stop. Leave filing, edits and implementation for a separate request.
+When saving is enabled, save the structured record before sending the report. Include its ID or the failure in the summary. Leave filing, edits and implementation for a separate request.
