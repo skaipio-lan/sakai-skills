@@ -47,4 +47,4 @@ Separate confirmed causes from hypotheses. Prefer the simplest reliable fix. Try
 
 Use the [report template](references/report-template.md). Group symptoms by cause. Rank by **impact and likelihood of recurrence** alone. If nothing warrants improvement, say so.
 
-When enabled, save the structured record. Stop after the report. Leave filing, edits and implementation for a separate request.
+When saving is enabled, save the structured record before sending the report. Include its ID or the failure in the summary. Leave filing, edits and implementation for a separate request.
