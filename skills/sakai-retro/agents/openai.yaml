@@ -1,0 +1,6 @@
+interface:
+  display_name: "Sakai Retro"
+  short_description: "Find improvements to the agent's working environment"
+  default_prompt: "Use $sakai-retro to review this session and propose follow-up issues."
+policy:
+  allow_implicit_invocation: false

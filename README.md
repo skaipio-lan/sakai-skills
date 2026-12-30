@@ -1,7 +1,7 @@
 # Sakai skills
 
-Six skills for Codex and Claude that help with code review, pull requests,
-issue triage, delegation and editing prose.
+Seven skills for Codex and Claude covering code review, pull requests,
+issue triage, delegation, editing and retrospectives.
 
 | Skill | Purpose |
 | --- | --- |
@@ -11,6 +11,7 @@ issue triage, delegation and editing prose.
 | [sakai-issue-audit](skills/sakai-issue-audit/SKILL.md) | Audit open issues on explicit request. |
 | [sakai-pr-comment](skills/sakai-pr-comment/SKILL.md) | Draft findings and replies, then post approved comments. |
 | [sakai-pr-review](skills/sakai-pr-review/SKILL.md) | Review a diff for bugs, standards and compliance with the spec. |
+| [sakai-retro](skills/sakai-retro/SKILL.md) | Identify improvements to the agent's environment and draft follow-up issues. |
 
 ## Install locally
 
@@ -40,6 +41,25 @@ The former `my-humanizer` command is now `sakai-humanize`. Other former
 project instructions, scripts and saved prompts that use the old commands
 or paths. For example, use `$sakai-delegate` in Codex or `/sakai-delegate` in
 Claude. There are no aliases for the old commands.
+
+## Run a retrospective
+
+Invoke `$sakai-retro` in Codex or `/sakai-retro` in Claude. Default to the
+current session or supply a PR number, PR URL or thread ID. For example,
+`/sakai-retro #42 --no-save` reviews PR 42 without saving a record.
+
+The private report ranks findings by impact and recurrence. It can use
+T3 Code, GitHub and `sakai-delegate` history when available. It drafts
+issues and amendments for your review. Filing and fixes are separate requests.
+
+Saving is off by default. Use `--save` once or set `save = true` in
+`~/.config/sakai-retro/config.toml` for future runs. Explicit flags win.
+The [history helper](skills/sakai-retro/references/persistence.md) stores
+structured findings in `~/.local/state/sakai-retro/history.jsonl`.
+Absolute `XDG_CONFIG_HOME` and `XDG_STATE_HOME` override those base directories.
+
+Adapted from [Matt Pocock's retro](https://github.com/mattpocock/skills/tree/main/skills/engineering/retro)
+under the [MIT license](skills/sakai-retro/LICENSE).
 
 ## Customise delegation profiles
 
@@ -85,7 +105,7 @@ to the worker using the profile or customise the profile to use your own tools.
 
 ## Local data
 
-Run the installer before using the recorder. On a machine with existing
+Run the installer before using the delegation recorder. On a machine with existing
 history, `~/.local/state/sakai-delegate` links to `~/.local/state/my-delegate`.
 Keep the original data directory and its lock in place. If both paths contain
 separate histories, the installer stops. Back up and reconcile them privately.
@@ -109,6 +129,6 @@ python3 -B -m unittest discover -s skills/sakai-delegate
 ./install.py --check
 ```
 
-Issue audit keeps Claude's `disable-model-invocation` setting and Codex's
-`allow_implicit_invocation: false` policy. Codex's standalone frontmatter
-validator flags the Claude field. The installation tests check both settings.
+Issue audit and retro require explicit invocation. Keep Claude's
+`disable-model-invocation: true` and Codex's `allow_implicit_invocation: false`.
+Codex's standalone frontmatter validator flags the Claude field.
