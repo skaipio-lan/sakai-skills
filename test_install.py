@@ -42,7 +42,8 @@ class OfflinePreviewTest(unittest.TestCase):
         self.assertEqual(len(preview.policies), 1)
         directives = {part.strip() for part in preview.policies[0].split(";") if part.strip()}
         self.assertEqual(directives, {
-            "default-src 'none'", "style-src 'unsafe-inline'", "base-uri 'none'", "form-action 'none'",
+            "default-src 'none'", "img-src data:", "style-src 'unsafe-inline'",
+            "base-uri 'none'", "form-action 'none'",
         })
 
 
