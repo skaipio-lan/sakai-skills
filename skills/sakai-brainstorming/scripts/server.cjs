@@ -1,8 +1,9 @@
 const crypto = require('crypto');
-const { execFileSync, spawn } = require('child_process');
+const { execFileSync, fork } = require('child_process');
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const { browserLauncherForPlatform } = require('./open-browser.cjs');
 
 // ========== WebSocket Protocol (RFC 6455) ==========
 
@@ -172,20 +173,6 @@ function getNewestScreen() {
   return files.length > 0 ? files[0].path : null;
 }
 
-function browserLauncherForPlatform(url, {
-  platform = process.platform,
-  osRelease = require('os').release(),
-  env = process.env
-} = {}) {
-  const isWSL = platform === 'linux' && /microsoft/i.test(osRelease);
-  if (platform === 'darwin') return { bin: 'open', args: [url] };
-  if (platform === 'win32' || isWSL) {
-    return { bin: 'rundll32.exe', args: ['url.dll,FileProtocolHandler', url] };
-  }
-  if (env.DISPLAY || env.WAYLAND_DISPLAY) return { bin: 'xdg-open', args: [url] };
-  return null;
-}
-
 function isRegularFileInsideContentDir(filePath) {
   let stat, realContentDir, realFilePath;
   try {
@@ -350,6 +337,7 @@ function handleUpgrade(req, socket) {
   clients.add(socket);
   if (!browserConnected) {
     browserConnected = true;
+    clearTimeout(launchTimer);
     console.log(JSON.stringify({ type: 'browser-connected' }));
   }
 
@@ -420,22 +408,27 @@ function broadcast(msg) {
 // Open the first screen locally. Never log the launcher error or its arguments.
 let browserOpened = false;
 let browserConnected = false;
+let launchTimer;
 function maybeOpenBrowser() {
   if (browserOpened || clients.size) return;
   browserOpened = true;
-  const launcher = browserLauncherForPlatform('http://' + HOST + ':' + PORT + '/?key=' + TOKEN);
-  if (!launcher) return shutdown('browser unavailable');
-  // The opener may become the user's browser. Give it a separate process
-  // group so Ctrl+C stops only the supervised companion.
-  const browser = spawn(launcher.bin, launcher.args, {
-    detached: true, stdio: 'ignore', windowsHide: true
+  // A separate process group alone cannot protect the desktop browser
+  // from a host that stops all descendants. Hand off through a short-lived
+  // helper, keeping the keyed URL off the helper's command line.
+  const helper = fork(path.join(__dirname, 'open-browser.cjs'), [], {
+    stdio: ['ignore', 'ignore', 'ignore', 'ipc']
   });
   function launchFailed() {
     if (!browserConnected) shutdown('browser launch failed');
   }
-  browser.once('error', launchFailed);
-  browser.once('exit', code => { if (code !== 0) launchFailed(); });
-  browser.unref();
+  helper.once('error', launchFailed);
+  helper.once('exit', code => {
+    if (code === 2) return shutdown('browser unavailable');
+    if (code !== 0) launchFailed();
+  });
+  helper.send({ port: PORT, key: TOKEN }, err => { if (err) launchFailed(); });
+  // Only an authenticated connection confirms the browser actually opened.
+  launchTimer = setTimeout(launchFailed, Math.min(15_000, IDLE_TIMEOUT_MS));
 }
 
 // ========== Activity Tracking ==========

@@ -12,6 +12,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from urllib.parse import urlsplit
 
@@ -58,7 +59,7 @@ if {fail}:
 with socket.socket(socket.AF_UNIX) as s:
     s.settimeout(10)
     s.connect(os.path.join(os.environ['TMPDIR'], 'browser'))
-    s.sendall(sys.argv[-1].encode() + b'\\n')
+    s.sendall(str(os.getpid()).encode() + b'\\n' + sys.argv[-1].encode() + b'\\n')
     if s.recv(1):
         s.sendall(b'ok')
 """)
@@ -74,6 +75,7 @@ with socket.socket(socket.AF_UNIX) as s:
         self.addCleanup(client.close)
         client.settimeout(4)
         with client.makefile("rb") as stream:
+            self.browser_pid = int(stream.readline())
             url = urlsplit(stream.readline().decode().strip())
         return proc, info, client, url
 
@@ -111,7 +113,40 @@ with socket.socket(socket.AF_UNIX) as s:
         browser.sendall(b'?')
         self.assertEqual(browser.recv(2), b'ok')
 
+    @unittest.skipUnless(shutil.which("ps"), "requires ps to check process ancestry")
+    def test_browser_leaves_managed_task_tree(self):
+        proc, info, browser, _ = self.open_screen()
+
+        # A host like Claude Code stops descendants even in other process
+        # groups. Allow the desktop handoff to finish before checking.
+        def in_task_tree():
+            rows = subprocess.check_output(["ps", "-eo", "pid=,ppid="], text=True)
+            parents = {int(pid): int(parent) for pid, parent in
+                       (row.split() for row in rows.splitlines())}
+            self.assertIn(self.browser_pid, parents)
+            self.assertIn(proc.pid, parents)
+            pid = self.browser_pid
+            while pid > 1:
+                if pid == proc.pid:
+                    return True
+                pid = parents.get(pid, 0)
+            return False
+
+        deadline = time.monotonic() + 2
+        while in_task_tree():
+            if time.monotonic() >= deadline:
+                self.fail("browser is still a descendant of the managed server")
+            time.sleep(0.05)
+        self.assertIsNone(proc.poll())
+        proc.terminate()
+        self.assertEqual(proc.wait(timeout=4), 0)
+        self.assertFalse(Path(info["state_dir"]).exists())
+        browser.sendall(b'?')
+        self.assertEqual(browser.recv(2), b'ok')
+
     def test_failed_launch_stops_session(self):
+        # Cap the connection wait just as for a short-lived live session.
+        self.env["BRAINSTORM_IDLE_TIMEOUT_MS"] = "1000"
         self.stub_browser(fail=True)
         proc, info = self.start()
         (Path(info["screen_dir"]) / "first.html").write_text("screen")
