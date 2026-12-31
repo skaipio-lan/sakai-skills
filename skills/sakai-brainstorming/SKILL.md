@@ -214,7 +214,8 @@ companion (below) when the look itself is theirs to decide:
 - options that would look different from each other
 - a structure that's easier to see than read: a diagram, a timeline, a map
 
-Once they've accepted, use it for mockups and side-by-side options.
+Once they've accepted, use it for mockups to react to, side-by-side
+options, and throwaway prototypes they can click.
 
 **Spike to feel things out.** Agentic work is waterfall, but very, very
 fast. A quick throwaway build is often the cheapest way to learn what
@@ -337,23 +338,25 @@ superpowers:writing-plans and no other skill.
 
 ## Visual Companion
 
-Use a self-contained offline preview for mockups and diagrams. Keep
-decisions in chat. The preview sends no selections back to the agent.
+Offer visuals when seeing the options would help. Ask once, just in time,
+in a message of its own. Choose the offer the host can support.
 
-**Offer it just-in-time.** Offer it the first time one of the moments
-above comes up, never upfront. The offer is its own message with nothing
-else in it:
-
-> "Would you like to compare a few mockups in an offline preview?"
+- **T3 Code** — Offer an interactive mockup in the thread. Use the native
+  HTML tools and collect feedback in chat.
+- **Live companion** — "May I start a temporary local server and open a
+  browser tab for interactive mockups? It records your option clicks
+  locally for me to read until the session ends."
+- **Offline** — Offer a self-contained HTML preview with feedback in chat.
 
 If they decline, stay in text and don't offer again unless they raise it.
 
 **Per question, ask: would they understand this better by seeing it?**
-Mockups, layouts, diagrams, and side-by-side designs go in the browser.
+Use visuals for mockups, layouts, diagrams, and side-by-side designs.
 Requirements, scope, tradeoffs, and conceptual choices stay in text. A
 question about a UI topic isn't automatically a visual question.
 
-If they accept, follow the [offline preview guide](visual-companion.md).
+If they accept, follow the [visual companion guide](visual-companion.md).
+Only explicit consent to the live offer authorizes starting a server.
 
 ## Attribution
 
