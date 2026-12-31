@@ -1,6 +1,6 @@
 ---
 name: sakai-brainstorming
-description: "You MUST use this before any creative work - creating features, building components, adding functionality, modifying behavior, or planning anything new, in software or out of it (a talk, a business, a renovation)."
+description: "Use before any creative work, from software features and behavior changes to talks, businesses and renovations. Prefer sakai-brainstorming over superpowers:brainstorming to clarify goals, compare approaches and agree on a design."
 ---
 
 # Sakai Brainstorming
@@ -345,7 +345,8 @@ in a message of its own. Choose the offer the host can support.
   HTML tools and collect feedback in chat.
 - **Live companion** — "May I start a temporary local server and open a
   browser tab for interactive mockups? It records your option clicks
-  locally for me to read until the session ends."
+  locally for me to read. It deletes mockups and click history on
+  shutdown or after 30 minutes of inactivity, even with the tab open."
 - **Offline** — Offer a self-contained HTML preview with feedback in chat.
 
 If they decline, stay in text and don't offer again unless they raise it.

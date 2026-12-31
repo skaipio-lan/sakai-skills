@@ -108,6 +108,11 @@ The skill hands approved designs to the separately
 installed [writing-plans](https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/writing-plans)
 skill (`superpowers:writing-plans`).
 
+If both brainstorming skills are installed, add this preference to
+`AGENTS.md` or `CLAUDE.md` to make the Sakai version the default.
+
+> Use `sakai-brainstorming` for brainstorming unless I explicitly request `superpowers:brainstorming`.
+
 Two bundled `sakai-delegate` profiles reference separately installed skills.
 The installer only links the Sakai skills. Make the following skills available
 to the worker using the profile or customise the profile to use your own tools.
@@ -135,8 +140,9 @@ Create `skills/sakai-<name>/SKILL.md` with a matching YAML `name` and a
 entry point, use relative links and update cross-references. Run the installer
 for new skills. Existing links pick up file edits directly.
 
-Use a Python interpreter with PyYAML. The companion tests also need Node.js
-and Bash. They start temporary loopback listeners without opening a browser.
+Use a Python interpreter with PyYAML. The companion tests also need Node.js,
+Bash and Unix `ps`. They use a temporary loopback listener and a stand-in
+for the desktop browser.
 
 ```sh
 python3 -B -m unittest test_install test_companion

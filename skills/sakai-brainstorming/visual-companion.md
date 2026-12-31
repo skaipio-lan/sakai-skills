@@ -75,10 +75,8 @@ Never detach the process or redirect output to a persistent log.
 | Copilot CLI | Use a nonblocking shell session with a retained handle. Use the Node command in PowerShell. |
 | Cursor | Use the managed Shell terminal (`block_until_ms: 0`) and keep its stop control. |
 
-Read `screen_dir` and `state_dir` from the startup JSON. The first screen
-opens the local browser automatically. Never read or share a session key
-or launch URL. If launch fails, stop the command before switching to the
-offline preview.
+Read `screen_dir` and `state_dir` from the startup JSON. Never read or
+share a session key or launch URL.
 
 ## The Loop
 
@@ -86,7 +84,11 @@ offline preview.
    - If the task has exited or `state_dir/server-info` is missing, use the offline preview or get consent for a fresh session.
    - Use semantic filenames: `platform.html`, `visual-style.html`, `layout.html`
    - **Never reuse filenames** — each screen gets a fresh file
-   - Server automatically serves the newest file
+   - The first screen launches the browser. Before announcing it, wait up
+     to 15 seconds for `browser-connected` in the task output. If the task
+     exits or the connection never arrives, stop any remaining server and
+     recreate the mockup using the [offline preview](offline-preview.md).
+   - Later screens refresh the same tab automatically.
 
 2. **Tell user what to expect and end your turn:**
    - Give a brief text summary of what's on screen (e.g., "Showing 3 layout options for the homepage")
@@ -263,9 +265,10 @@ Use clicks to understand what the user explored. Confirm decisions in chat. If t
 
 Stop the managed command when visual work ends, on cancellation, or
 before changing modes. Verify it exited. Closing the tab alone does not
-stop it. The server also exits on supervisor loss or after 30 minutes idle.
-Normal shutdown removes the private temporary directory, including screens
-and click history. Copy out a design before stopping only if asked to save it.
+stop it. The server watches its parent and, on Unix with `ps`, the parent
+of a wrapper shell. It also stops after 30 minutes of inactivity, even
+with a tab open. Normal shutdown deletes the temporary screens and click
+history. Copy out a design before stopping only if asked to save it.
 
 ## Reference
 

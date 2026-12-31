@@ -1,4 +1,5 @@
 const crypto = require('crypto');
+const { execFileSync, spawn } = require('child_process');
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -86,6 +87,27 @@ const HOST = '127.0.0.1';
 let PORT;
 let SESSION_DIR, CONTENT_DIR, STATE_DIR;
 const ownerPid = process.ppid;
+
+// A managed command may run under a shell that keeps waiting for Node
+// after its own supervisor exits. Remember that supervisor as well.
+function supervisorPid() {
+  if (process.platform === 'win32') return null;
+  try {
+    const pid = Number(execFileSync('ps', ['-o', 'ppid=', '-p', String(ownerPid)], {
+      encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 1000
+    }));
+    return Number.isInteger(pid) && pid > 1 ? pid : null;
+  } catch {
+    return null; // Minimal hosts may lack ps. Keep watching the direct parent.
+  }
+}
+
+function processExited(pid) {
+  if (!pid) return false;
+  try { process.kill(pid, 0); }
+  catch (err) { return err.code === 'ESRCH'; }
+  return false;
+}
 
 // Only the local browser receives the launch URL. Each run has a fresh key.
 const TOKEN = crypto.randomBytes(32).toString('hex');
@@ -326,6 +348,10 @@ function handleUpgrade(req, socket) {
 
   let buffer = Buffer.alloc(0);
   clients.add(socket);
+  if (!browserConnected) {
+    browserConnected = true;
+    console.log(JSON.stringify({ type: 'browser-connected' }));
+  }
 
   socket.on('data', (chunk) => {
     buffer = Buffer.concat([buffer, chunk]);
@@ -393,14 +419,23 @@ function broadcast(msg) {
 
 // Open the first screen locally. Never log the launcher error or its arguments.
 let browserOpened = false;
+let browserConnected = false;
 function maybeOpenBrowser() {
   if (browserOpened || clients.size) return;
   browserOpened = true;
   const launcher = browserLauncherForPlatform('http://' + HOST + ':' + PORT + '/?key=' + TOKEN);
   if (!launcher) return shutdown('browser unavailable');
-  require('child_process').execFile(launcher.bin, launcher.args, (err) => {
-    if (err && !clients.size) shutdown('browser launch failed');
+  // The opener may become the user's browser. Give it a separate process
+  // group so Ctrl+C stops only the supervised companion.
+  const browser = spawn(launcher.bin, launcher.args, {
+    detached: true, stdio: 'ignore', windowsHide: true
   });
+  function launchFailed() {
+    if (!browserConnected) shutdown('browser launch failed');
+  }
+  browser.once('error', launchFailed);
+  browser.once('exit', code => { if (code !== 0) launchFailed(); });
+  browser.unref();
 }
 
 // ========== Activity Tracking ==========
@@ -475,16 +510,13 @@ function startServer() {
   });
   watcher.on('error', (err) => console.error('fs.watch error:', err.message));
 
-  // A supervised command stays attached to its original parent. On Unix
-  // an orphan is reparented. Windows keeps the original parent ID instead.
+  const supervisor = supervisorPid();
   const lifecycleCheck = setInterval(() => {
-    if (process.ppid !== ownerPid) return shutdown('owner process exited');
-    if (process.platform === 'win32') {
-      try { process.kill(ownerPid, 0); }
-      catch (err) { if (err.code === 'ESRCH') return shutdown('owner process exited'); }
+    if (process.ppid !== ownerPid || processExited(ownerPid) || processExited(supervisor)) {
+      return shutdown('owner process exited');
     }
     if (Date.now() - lastActivity >= IDLE_TIMEOUT_MS) shutdown('idle timeout');
-  }, Math.min(IDLE_TIMEOUT_MS, 5000));
+  }, Math.min(IDLE_TIMEOUT_MS, 1000));
   lifecycleCheck.unref();
 
   server.listen(0, HOST, () => {
