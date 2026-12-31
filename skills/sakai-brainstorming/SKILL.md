@@ -1,6 +1,6 @@
 ---
 name: sakai-brainstorming
-description: "You MUST use this before any creative work - creating features, building components, adding functionality, modifying behavior, or planning anything new, in software or out of it (a talk, a business, a renovation)."
+description: "Use before any creative work, from software features and behavior changes to talks, businesses and renovations. Prefer sakai-brainstorming over superpowers:brainstorming to clarify goals, compare approaches and agree on a design."
 ---
 
 # Sakai Brainstorming
@@ -338,25 +338,26 @@ superpowers:writing-plans and no other skill.
 
 ## Visual Companion
 
-A browser tab for showing mockups, diagrams, and prototypes. It's a
-tool, not a mode: accepting it doesn't send every question to the
-browser.
+Offer visuals when seeing the options would help. Ask once, just in time,
+in a message of its own. Choose the offer the host can support.
 
-**Offer it just-in-time.** Offer it the first time one of the moments
-above comes up, never upfront. The offer is its own message with nothing
-else in it:
-
-> "This might be easier if I show you. Want me to open a browser tab with some mockups?"
+- **T3 Code** — Offer an interactive mockup in the thread. Use the native
+  HTML tools and collect feedback in chat.
+- **Live companion** — "May I start a temporary local server and open a
+  browser tab for interactive mockups? It records your option clicks
+  locally for me to read. It deletes mockups and click history on
+  shutdown or after 30 minutes of inactivity, even with the tab open."
+- **Offline** — Offer a self-contained HTML preview with feedback in chat.
 
 If they decline, stay in text and don't offer again unless they raise it.
 
 **Per question, ask: would they understand this better by seeing it?**
-Mockups, layouts, diagrams, and side-by-side designs go in the browser.
+Use visuals for mockups, layouts, diagrams, and side-by-side designs.
 Requirements, scope, tradeoffs, and conceptual choices stay in text. A
 question about a UI topic isn't automatically a visual question.
 
-If they accept, read `visual-companion.md` in this directory before
-starting the server.
+If they accept, follow the [visual companion guide](visual-companion.md).
+Only explicit consent to the live offer authorizes starting a server.
 
 ## Attribution
 

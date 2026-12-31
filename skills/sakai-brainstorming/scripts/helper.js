@@ -22,27 +22,6 @@
   let everConnected = false;
   let tombstoneShown = false;
 
-  function sessionKey() {
-    try {
-      return window.sessionStorage && window.sessionStorage.getItem('brainstorm-session-key');
-    } catch (e) {}
-    return null;
-  }
-
-  function websocketUrl() {
-    const key = sessionKey();
-    return 'ws://' + window.location.host + (key ? '/?key=' + encodeURIComponent(key) : '');
-  }
-
-  function reloadAfterRecovery() {
-    const key = sessionKey();
-    if (key) {
-      window.location.replace('/?key=' + encodeURIComponent(key));
-    } else {
-      window.location.reload();
-    }
-  }
-
   // Reflect connection state in the frame's status pill (absent on full-doc screens).
   function setStatus(state) {
     const el = document.querySelector('.status');
@@ -70,17 +49,16 @@
     el.innerHTML = '<div style="max-width:480px">' +
       '<h2 style="margin:0 0 .5rem;font-weight:600">Companion paused</h2>' +
       '<p style="margin:0;opacity:.85">This brainstorm companion has stopped. ' +
-      'Ask your coding agent to bring it back — this page reconnects automatically.</p></div>';
+      'Close this tab and continue in chat.</p></div>';
     if (document.body) document.body.appendChild(el);
   }
 
   function connect() {
     if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
     setStatus(everConnected ? 'reconnecting' : 'connecting');
-    ws = new WebSocket(websocketUrl());
+    ws = new WebSocket('ws://' + window.location.host + '/');
 
     ws.onopen = () => {
-      const recovered = tombstoneShown;
       everConnected = true;
       disconnectedSince = null;
       reconnectDelay = MIN_RECONNECT_MS;
@@ -88,10 +66,6 @@
       setStatus('connected');
       eventQueue.forEach(e => ws.send(JSON.stringify(e)));
       eventQueue = [];
-      // Recovered from a tombstoned outage (e.g. the server restarted on the same
-      // port) — reload through the keyed bootstrap when possible so the cookie is
-      // refreshed before the visible URL returns to bare /.
-      if (recovered) reloadAfterRecovery();
     };
 
     ws.onmessage = (msg) => {
@@ -106,6 +80,7 @@
       if (Date.now() - disconnectedSince >= TOMBSTONE_AFTER_MS) {
         setStatus('disconnected');
         showTombstone();
+        return;
       } else {
         setStatus('reconnecting');
       }

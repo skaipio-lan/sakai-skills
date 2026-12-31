@@ -99,9 +99,19 @@ file aside to resume using the bundled defaults.
 `sakai-brainstorming` adapts [Jesse Vincent’s Superpowers](https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/brainstorming)
 under the [MIT license](skills/sakai-brainstorming/LICENSE). It explores the
 project first and searches the web only with your permission.
+The [visual companion](skills/sakai-brainstorming/visual-companion.md) uses
+inline HTML in T3 Code. With explicit consent, a supervised local Node.js
+server can open an interactive browser tab with live reload and temporary
+click feedback. An [offline preview](skills/sakai-brainstorming/offline-preview.md)
+works without a server. Confirm choices in chat.
 The skill hands approved designs to the separately
 installed [writing-plans](https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/writing-plans)
 skill (`superpowers:writing-plans`).
+
+If both brainstorming skills are installed, add this preference to
+`AGENTS.md` or `CLAUDE.md` to make the Sakai version the default.
+
+> Use `sakai-brainstorming` for brainstorming unless I explicitly request `superpowers:brainstorming`.
 
 Two bundled `sakai-delegate` profiles reference separately installed skills.
 The installer only links the Sakai skills. Make the following skills available
@@ -130,11 +140,12 @@ Create `skills/sakai-<name>/SKILL.md` with a matching YAML `name` and a
 entry point, use relative links and update cross-references. Run the installer
 for new skills. Existing links pick up file edits directly.
 
-Run both suites with a Python interpreter that includes PyYAML.
-The tests use temporary homes.
+Use a Python interpreter with PyYAML. The companion tests also need Node.js,
+Bash and Unix `ps`. They use a temporary loopback listener and a stand-in
+for the desktop browser.
 
 ```sh
-python3 -B -m unittest test_install
+python3 -B -m unittest test_install test_companion
 python3 -B -m unittest discover -s skills/sakai-delegate
 ./install.py --check
 ```

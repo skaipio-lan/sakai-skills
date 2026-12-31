@@ -1,7 +1,9 @@
 const crypto = require('crypto');
+const { execFileSync, fork } = require('child_process');
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const { browserLauncherForPlatform } = require('./open-browser.cjs');
 
 // ========== WebSocket Protocol (RFC 6455) ==========
 
@@ -82,32 +84,35 @@ function decodeFrame(buffer) {
 
 // ========== Configuration ==========
 
-const PORT_FILE = process.env.BRAINSTORM_PORT_FILE || null;
-const randomPort = () => 49152 + Math.floor(Math.random() * 16383);
-// Prefer an explicit port, then the previous local port, then a random high port.
-function preferredPort() {
-  if (process.env.BRAINSTORM_PORT) return Number(process.env.BRAINSTORM_PORT);
-  if (PORT_FILE) {
-    try {
-      const p = Number(fs.readFileSync(PORT_FILE, 'utf-8').trim());
-      if (Number.isInteger(p) && p > 1023 && p < 65536) return p;
-    } catch (e) { /* no prior port recorded */ }
-  }
-  return randomPort();
-}
-let PORT = preferredPort();
-const HOST = process.env.BRAINSTORM_HOST || '127.0.0.1';
-if (HOST !== '127.0.0.1' && HOST !== 'localhost') {
-  throw new Error('The visual companion requires a local browser');
-}
-const SESSION_DIR = process.env.BRAINSTORM_DIR || '/tmp/brainstorm';
-const CONTENT_DIR = path.join(SESSION_DIR, 'content');
-const STATE_DIR = path.join(SESSION_DIR, 'state');
-let ownerPid = process.env.BRAINSTORM_OWNER_PID ? Number(process.env.BRAINSTORM_OWNER_PID) : null;
+const HOST = '127.0.0.1';
+let PORT;
+let SESSION_DIR, CONTENT_DIR, STATE_DIR;
+const ownerPid = process.ppid;
 
-// Keep the credential in memory. Only the local browser receives the launch URL.
+// A managed command may run under a shell that keeps waiting for Node
+// after its own supervisor exits. Remember that supervisor as well.
+function supervisorPid() {
+  if (process.platform === 'win32') return null;
+  try {
+    const pid = Number(execFileSync('ps', ['-o', 'ppid=', '-p', String(ownerPid)], {
+      encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 1000
+    }));
+    return Number.isInteger(pid) && pid > 1 ? pid : null;
+  } catch {
+    return null; // Minimal hosts may lack ps. Keep watching the direct parent.
+  }
+}
+
+function processExited(pid) {
+  if (!pid) return false;
+  try { process.kill(pid, 0); }
+  catch (err) { return err.code === 'ESRCH'; }
+  return false;
+}
+
+// Only the local browser receives the launch URL. Each run has a fresh key.
 const TOKEN = crypto.randomBytes(32).toString('hex');
-let COOKIE_NAME = 'brainstorm-key-' + PORT; // refined to the actual bound port in onListen
+let COOKIE_NAME;
 
 const MIME_TYPES = {
   '.html': 'text/html', '.css': 'text/css', '.js': 'application/javascript',
@@ -140,20 +145,6 @@ h1 { color: #333; } p { color: #666; } code { background: #f0f0f0; padding: 0.1e
 <body><h1>Session key required</h1>
 <p>Use the tab opened by the local companion or continue in chat.</p></body></html>`;
 
-function bootstrapPage(key) {
-  const jsonKey = JSON.stringify(String(key));
-  return `<!DOCTYPE html>
-<html>
-<head><meta charset="utf-8"><title>Opening Brainstorm Companion</title></head>
-<body>
-<script>
-try { sessionStorage.setItem('brainstorm-session-key', ${jsonKey}); } catch (e) {}
-location.replace('/');
-</script>
-</body>
-</html>`;
-}
-
 const frameTemplate = fs.readFileSync(path.join(__dirname, 'frame-template.html'), 'utf-8');
 const helperScript = fs.readFileSync(path.join(__dirname, 'helper.js'), 'utf-8');
 const helperInjection = '<script>\n' + helperScript + '\n</script>';
@@ -180,20 +171,6 @@ function getNewestScreen() {
     .filter(Boolean)
     .sort((a, b) => b.mtime - a.mtime);
   return files.length > 0 ? files[0].path : null;
-}
-
-function browserLauncherForPlatform(url, {
-  platform = process.platform,
-  osRelease = require('os').release(),
-  env = process.env
-} = {}) {
-  const isWSL = platform === 'linux' && /microsoft/i.test(osRelease);
-  if (platform === 'darwin') return { bin: 'open', args: [url] };
-  if (platform === 'win32' || isWSL) {
-    return { bin: 'rundll32.exe', args: ['url.dll,FileProtocolHandler', url] };
-  }
-  if (env.DISPLAY || env.WAYLAND_DISPLAY) return { bin: 'xdg-open', args: [url] };
-  return null;
 }
 
 function isRegularFileInsideContentDir(filePath) {
@@ -263,7 +240,11 @@ function securityHeaders(headers = {}) {
     'Referrer-Policy': 'no-referrer',
     'Cache-Control': 'no-store',
     'X-Frame-Options': 'DENY',
-    'Content-Security-Policy': "frame-ancestors 'none'",
+    'Content-Security-Policy': [
+      "default-src 'none'", "frame-ancestors 'none'", "base-uri 'none'", "form-action 'none'",
+      "img-src 'self' data:", "style-src 'self' 'unsafe-inline'", "script-src 'self' 'unsafe-inline'",
+      `connect-src 'self' ws://${HOST}:${PORT}`
+    ].join('; '),
     'Cross-Origin-Resource-Policy': 'same-origin',
     ...headers
   };
@@ -296,8 +277,10 @@ function handleRequest(req, res) {
   const pathname = pathnameOf(req.url);
   const keyFromQuery = queryKey(req.url);
   if (req.method === 'GET' && pathname === '/' && keyFromQuery && timingSafeEqualStr(keyFromQuery, TOKEN)) {
-    res.writeHead(200, securityHeaders({ 'Content-Type': 'text/html; charset=utf-8' }));
-    res.end(bootstrapPage(keyFromQuery));
+    // Remove the key before any prototype scripts run. The HTTP-only cookie
+    // also authenticates the same-origin WebSocket and subsequent reloads.
+    res.writeHead(303, securityHeaders({ Location: '/' }));
+    res.end();
   } else if (req.method === 'GET' && pathname === '/') {
     const screenFile = getNewestScreen();
     let html = screenFile
@@ -352,6 +335,11 @@ function handleUpgrade(req, socket) {
 
   let buffer = Buffer.alloc(0);
   clients.add(socket);
+  if (!browserConnected) {
+    browserConnected = true;
+    clearTimeout(launchTimer);
+    console.log(JSON.stringify({ type: 'browser-connected' }));
+  }
 
   socket.on('data', (chunk) => {
     buffer = Buffer.concat([buffer, chunk]);
@@ -404,7 +392,6 @@ function handleMessage(text) {
     return;
   }
   touchActivity();
-  console.log(JSON.stringify({ source: 'user-event', ...event }));
   if (event && event.choice) {
     const eventsFile = path.join(STATE_DIR, 'events');
     fs.appendFileSync(eventsFile, JSON.stringify(event) + '\n');
@@ -418,37 +405,38 @@ function broadcast(msg) {
   }
 }
 
-// Best-effort: open the user's browser the first time a screen is actually ready
-// to show. Skips when disabled, on a non-loopback (remote) bind, or when a
-// browser is already connected.
+// Open the first screen locally. Never log the launcher error or its arguments.
 let browserOpened = false;
+let browserConnected = false;
+let launchTimer;
 function maybeOpenBrowser() {
-  if (browserOpened) return;
+  if (browserOpened || clients.size) return;
   browserOpened = true;
-  if (!process.env.BRAINSTORM_OPEN) return; // opt-in: only after the user approves the companion
-  if (HOST !== '127.0.0.1' && HOST !== 'localhost') return;
-  if (clients.size > 0) return; // the user already opened it
-  const url = 'http://' + HOST + ':' + PORT + '/?key=' + TOKEN;
-  const cp = require('child_process');
-  const launcher = browserLauncherForPlatform(url);
-  if (!launcher) return; // headless: nothing to open
-  try { cp.execFile(launcher.bin, launcher.args, () => {}); } catch (e) { /* best effort */ }
+  // A separate process group alone cannot protect the desktop browser
+  // from a host that stops all descendants. Hand off through a short-lived
+  // helper, keeping the keyed URL off the helper's command line.
+  const helper = fork(path.join(__dirname, 'open-browser.cjs'), [], {
+    stdio: ['ignore', 'ignore', 'ignore', 'ipc']
+  });
+  function launchFailed() {
+    if (!browserConnected) shutdown('browser launch failed');
+  }
+  helper.once('error', launchFailed);
+  helper.once('exit', code => {
+    if (code === 2) return shutdown('browser unavailable');
+    if (code !== 0) launchFailed();
+  });
+  helper.send({ port: PORT, key: TOKEN }, err => { if (err) launchFailed(); });
+  // Only an authenticated connection confirms the browser actually opened.
+  launchTimer = setTimeout(launchFailed, Math.min(15_000, IDLE_TIMEOUT_MS));
 }
 
 // ========== Activity Tracking ==========
 
-// Idle timeout: shut down after this long with no activity. Default 4 hours;
-// override with BRAINSTORM_IDLE_TIMEOUT_MS (start-server.sh: --idle-timeout-minutes).
-const IDLE_TIMEOUT_MS = (() => {
-  const ms = Number(process.env.BRAINSTORM_IDLE_TIMEOUT_MS);
-  return Number.isFinite(ms) && ms > 0 ? ms : 4 * 60 * 60 * 1000;
-})();
-// How often the watchdog checks for owner-death / idleness. Configurable mainly
-// so tests can run fast; production default is 60s.
-const LIFECYCLE_CHECK_MS = (() => {
-  const ms = Number(process.env.BRAINSTORM_LIFECYCLE_CHECK_MS);
-  return Number.isFinite(ms) && ms > 0 ? ms : 60 * 1000;
-})();
+// Allow shorter sessions, but never disable the idle limit.
+const MAX_IDLE_MS = 30 * 60 * 1000;
+const requestedIdle = Number(process.env.BRAINSTORM_IDLE_TIMEOUT_MS);
+const IDLE_TIMEOUT_MS = requestedIdle > 0 ? Math.min(requestedIdle, MAX_IDLE_MS) : MAX_IDLE_MS;
 let lastActivity = Date.now();
 
 function touchActivity() {
@@ -461,17 +449,31 @@ const debounceTimers = new Map();
 
 // ========== Server Startup ==========
 
+function shutdown(reason) {
+  console.log(JSON.stringify({ type: 'server-stopped', reason }));
+  // Exit also closes active HTTP and upgraded WebSocket connections.
+  process.exit(0);
+}
+
 function startServer() {
-  if (!fs.existsSync(CONTENT_DIR)) fs.mkdirSync(CONTENT_DIR, { recursive: true });
-  if (!fs.existsSync(STATE_DIR)) fs.mkdirSync(STATE_DIR, { recursive: true });
+  if (process.argv.length !== 3 || process.argv[2] !== '--approved') {
+    console.error('Use --approved only after explicit consent to a supervised local session.');
+    process.exitCode = 1;
+    return;
+  }
 
-  // Track known files to distinguish new screens from updates.
-  // macOS fs.watch reports 'rename' for both new files and overwrites,
-  // so we can't rely on eventType alone.
-  const knownFiles = new Set(
-    fs.readdirSync(CONTENT_DIR).filter(f => !f.startsWith('.') && f.endsWith('.html'))
-  );
+  process.umask(0o077);
+  SESSION_DIR = fs.mkdtempSync(path.join(require('os').tmpdir(), 'sakai-brainstorm-'));
+  process.on('exit', () => fs.rmSync(SESSION_DIR, { recursive: true, force: true }));
+  for (const signal of ['SIGHUP', 'SIGINT', 'SIGTERM']) {
+    process.on(signal, () => shutdown(signal));
+  }
+  CONTENT_DIR = path.join(SESSION_DIR, 'content');
+  STATE_DIR = path.join(SESSION_DIR, 'state');
+  fs.mkdirSync(CONTENT_DIR);
+  fs.mkdirSync(STATE_DIR);
 
+  const knownFiles = new Set();
   const server = http.createServer(handleRequest);
   server.on('upgrade', handleUpgrade);
 
@@ -501,80 +503,25 @@ function startServer() {
   });
   watcher.on('error', (err) => console.error('fs.watch error:', err.message));
 
-  function shutdown(reason) {
-    console.log(JSON.stringify({ type: 'server-stopped', reason }));
-    const infoFile = path.join(STATE_DIR, 'server-info');
-    if (fs.existsSync(infoFile)) fs.unlinkSync(infoFile);
-    fs.writeFileSync(
-      path.join(STATE_DIR, 'server-stopped'),
-      JSON.stringify({ reason, timestamp: Date.now() }) + '\n'
-    );
-    watcher.close();
-    clearInterval(lifecycleCheck);
-    // Close any upgraded WebSocket sockets so server.close() can complete and
-    // the process actually exits instead of lingering on an open connection.
-    for (const socket of clients) {
-      try { socket.destroy(); } catch (e) { /* already gone */ }
-    }
-    server.close(() => process.exit(0));
-  }
-
-  function ownerAlive() {
-    if (!ownerPid) return true;
-    try { process.kill(ownerPid, 0); return true; } catch (e) { return e.code === 'EPERM'; }
-  }
-
-  // Periodically exit if the owner process died or we've been idle too long.
+  const supervisor = supervisorPid();
   const lifecycleCheck = setInterval(() => {
-    if (!ownerAlive()) shutdown('owner process exited');
-    else if (Date.now() - lastActivity > IDLE_TIMEOUT_MS) shutdown('idle timeout');
-  }, LIFECYCLE_CHECK_MS);
+    if (process.ppid !== ownerPid || processExited(ownerPid) || processExited(supervisor)) {
+      return shutdown('owner process exited');
+    }
+    if (Date.now() - lastActivity >= IDLE_TIMEOUT_MS) shutdown('idle timeout');
+  }, Math.min(IDLE_TIMEOUT_MS, 1000));
   lifecycleCheck.unref();
 
-  // Validate owner PID at startup. If it's already dead, the PID resolution
-  // was wrong (common on WSL, Tailscale SSH, and cross-user scenarios).
-  // Disable monitoring and rely on the idle timeout instead.
-  if (ownerPid) {
-    try { process.kill(ownerPid, 0); }
-    catch (e) {
-      if (e.code !== 'EPERM') {
-        console.log(JSON.stringify({ type: 'owner-pid-invalid', pid: ownerPid, reason: 'dead at startup' }));
-        ownerPid = null;
-      }
-    }
-  }
-
-  // If the preferred port is already taken (e.g. a previous server is still
-  // alive), fall back to a random port once instead of failing.
-  let triedFallback = false;
-
-  function onListen() {
-    // Cookie name keys on the ACTUAL bound port (may differ from the preferred
-    // one after an EADDRINUSE fallback) so it can't collide with another server's
-    // cookie in the shared localhost jar.
+  server.listen(0, HOST, () => {
+    PORT = server.address().port;
     COOKIE_NAME = 'brainstorm-key-' + PORT;
-    if (PORT_FILE && !triedFallback) {
-      try { fs.writeFileSync(PORT_FILE, String(PORT)); } catch (e) { /* best effort */ }
-    }
     const info = JSON.stringify({
-      type: 'server-started', port: Number(PORT), host: HOST,
+      type: 'server-started', port: PORT, host: HOST,
       screen_dir: CONTENT_DIR, state_dir: STATE_DIR, idle_timeout_ms: IDLE_TIMEOUT_MS
     });
-    console.log(info);
     fs.writeFileSync(path.join(STATE_DIR, 'server-info'), info + '\n', { mode: 0o600 });
-  }
-
-  server.on('error', (err) => {
-    if (err.code === 'EADDRINUSE' && !triedFallback) {
-      triedFallback = true;
-      PORT = randomPort();
-      server.listen(PORT, HOST, onListen);
-    } else {
-      console.error('Server failed to bind:', err.message);
-      process.exit(1);
-    }
+    console.log(info);
   });
-  server.listen(PORT, HOST, onListen);
 }
 
 if (require.main === module) {
