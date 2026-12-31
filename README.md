@@ -97,9 +97,10 @@ file aside to resume using the bundled defaults.
 ## Third-party skills
 
 `sakai-brainstorming` adapts [Jesse Vincent’s Superpowers](https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/brainstorming)
-under the [MIT license](skills/sakai-brainstorming/LICENSE). It keeps research
-local and offers an [offline HTML preview](skills/sakai-brainstorming/visual-companion.md).
-Selections stay in the page. Tell the agent your choice in chat.
+under the [MIT license](skills/sakai-brainstorming/LICENSE). It explores the
+project first and searches the web only with your permission.
+Selections in the [offline HTML preview](skills/sakai-brainstorming/visual-companion.md)
+stay on the page. Tell the agent your choice in chat.
 The skill hands approved designs to the separately
 installed [writing-plans](https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/writing-plans)
 skill (`superpowers:writing-plans`).
