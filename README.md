@@ -1,10 +1,11 @@
 # Sakai skills
 
-Seven skills for Codex and Claude covering code review, pull requests,
+Eight skills for Codex and Claude covering brainstorming, code review, pull requests,
 issue triage, delegation, editing and retrospectives.
 
 | Skill | Purpose |
 | --- | --- |
+| [sakai-brainstorming](skills/sakai-brainstorming/SKILL.md) | Clarify goals, compare approaches and agree on a design before building. |
 | [sakai-code-review](skills/sakai-code-review/SKILL.md) | Review bugs, standards, scope, tests and readiness, then give a merge verdict. |
 | [sakai-delegate](skills/sakai-delegate/SKILL.md) | Select workers for authorised assignments and record outcomes. |
 | [sakai-humanize](skills/sakai-humanize/SKILL.md) | Edit AI-sounding prose while preserving the writer's voice and meaning. |
@@ -94,6 +95,12 @@ with the bundled file to pick up new roles or instructions. Move the personal
 file aside to resume using the bundled defaults.
 
 ## Third-party skills
+
+`sakai-brainstorming` comes from [Jesse Vincent’s Superpowers](https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/brainstorming)
+under the [MIT license](skills/sakai-brainstorming/LICENSE). It includes the
+optional visual companion and hands approved designs to the separately
+installed [writing-plans](https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/writing-plans)
+skill (`superpowers:writing-plans`).
 
 Two bundled `sakai-delegate` profiles reference separately installed skills.
 The installer only links the Sakai skills. Make the following skills available
