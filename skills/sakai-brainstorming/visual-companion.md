@@ -216,7 +216,7 @@ If `$STATE_DIR/events` doesn't exist, the user didn't interact with the browser 
 - **Explain the question on each page** — "Which layout feels more professional?" not just "Pick one"
 - **Iterate before advancing** — if feedback changes current screen, write a new version
 - **2-4 options max** per screen
-- **Use local content.** Use assets supplied for this project. Escape supplied text and avoid remote resources.
+- **Use real content when it matters.** For a photography portfolio, use actual photos. Prefer project assets. With the user's permission, search Unsplash and download suitable photos. Embed JPEG, PNG or WebP images as base64 data URLs with descriptive alt text. Escape supplied text and avoid remote resources in the page.
 - **Keep mockups simple** — focus on layout and structure, not pixel-perfect design
 
 ## File Naming
