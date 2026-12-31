@@ -356,5 +356,5 @@ starting the server.
 
 ## Attribution
 
-Copied from [Brainstorming in obra/superpowers v7.1.0](https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/brainstorming).
+Adapted from [Brainstorming in obra/superpowers v7.1.0](https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/brainstorming).
 Copyright © 2025 Jesse Vincent. Distributed under the [MIT license](LICENSE).
