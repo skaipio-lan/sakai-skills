@@ -1,23 +1,14 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sakai Brainstorming</title>
   <style>
-    /*
-     * BRAINSTORM COMPANION FRAME TEMPLATE
-     *
-     * This template provides a consistent frame with:
-     * - OS-aware light/dark theming
-     * - Header branding and connection status
-     * - Scrollable main content area
-     * - CSS helpers for common UI patterns
-     *
-     * Content is injected via placeholder comment in #frame-content.
-     */
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { height: 100%; overflow: hidden; }
+    html { color-scheme: light dark; }
 
     /* ===== THEME VARIABLES ===== */
     :root {
@@ -26,7 +17,7 @@
       --bg-tertiary: #e5e5e7;
       --border: #d1d1d6;
       --text-primary: #1d1d1f;
-      --text-secondary: #86868b;
+      --text-secondary: #56565e;
       --text-tertiary: #aeaeb2;
       --accent: #0071e3;
       --accent-hover: #0077ed;
@@ -44,7 +35,7 @@
         --bg-tertiary: #3d3d3f;
         --border: #424245;
         --text-primary: #f5f5f7;
-        --text-secondary: #86868b;
+        --text-secondary: #b6b6bd;
         --text-tertiary: #636366;
         --accent: #0a84ff;
         --accent-hover: #409cff;
@@ -63,33 +54,26 @@
     }
 
     /* ===== FRAME STRUCTURE ===== */
-    .brand { display: flex; align-items: center; min-width: 0; overflow: hidden; color: var(--text-secondary); line-height: 1; }
-    .status { font-size: 0.7rem; color: var(--status-color, var(--success)); display: flex; align-items: center; gap: 0.4rem; justify-self: end; white-space: nowrap; line-height: 1; }
-    .status::before { content: ''; width: 6px; height: 6px; background: var(--status-color, var(--success)); border-radius: 50%; }
-
-    .main { flex: 1; overflow-y: auto; }
-    #frame-content { padding: 2rem; min-height: 100%; }
-
-    .header {
+    header {
       background: var(--bg-secondary);
       border-bottom: 1px solid var(--border);
-      padding: 0.5rem 1.5rem;
-      flex-shrink: 0;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: center;
-      gap: 1rem;
-      min-height: 42px;
+      padding: 1rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.9rem;
     }
-    .header .brand { justify-self: start; width: 100%; font-size: 0.75rem; line-height: 1; }
-    .header .status { grid-column: 2; line-height: 1; }
-    .header span {
-      font-size: 0.75rem;
-      color: var(--text-secondary);
-    }
-    .header .selected-text {
-      color: var(--accent);
-      font-weight: 500;
+    main { width: min(100%, 64rem); margin: 0 auto; padding: clamp(1rem, 4vw, 3rem); }
+    fieldset { border: 0; min-width: 0; }
+    legend { margin-bottom: 1rem; font-size: 1.5rem; font-weight: 600; }
+    input { accent-color: var(--accent); }
+    label { cursor: pointer; }
+    .card label { display: block; padding: 1rem; }
+    .card label input { margin-right: 0.5rem; }
+    .card:has(:focus-visible), .option:has(:focus-visible) {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
     }
 
     /* ===== TYPOGRAPHY ===== */
@@ -113,7 +97,7 @@
       gap: 1rem;
     }
     .option:hover { border-color: var(--accent); }
-    .option.selected { background: var(--selected-bg); border-color: var(--selected-border); }
+    .option:has(:checked) { background: var(--selected-bg); border-color: var(--selected-border); }
     .option .letter {
       background: var(--bg-tertiary);
       color: var(--text-secondary);
@@ -122,13 +106,13 @@
       display: flex; align-items: center; justify-content: center;
       font-weight: 600; font-size: 0.85rem; flex-shrink: 0;
     }
-    .option.selected .letter { background: var(--accent); color: white; }
+    .option:has(:checked) .letter { background: var(--accent); color: white; }
     .option .content { flex: 1; }
     .option .content h3 { font-size: 0.95rem; margin-bottom: 0.15rem; }
     .option .content p { color: var(--text-secondary); font-size: 0.85rem; margin: 0; }
 
     /* ===== CARDS (for showing designs/mockups) ===== */
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1rem; }
     .card {
       background: var(--bg-secondary);
       border: 1px solid var(--border);
@@ -138,8 +122,7 @@
       transition: all 0.15s ease;
     }
     .card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-    .card.selected { border-color: var(--selected-border); border-width: 2px; }
-    .option:focus-visible, .card:focus-visible, [data-choice]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .card:has(:checked) { border-color: var(--selected-border); background: var(--selected-bg); }
     .card-image { background: var(--bg-tertiary); min-height: 140px; padding: 0.75rem; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 0.5rem; }
     .card-image > img, .card-image > svg { align-self: center; max-width: 100%; height: auto; }
     .card-body { padding: 1rem; }
@@ -194,16 +177,34 @@
   </style>
 </head>
 <body>
-  <div class="header">
-    <div class="brand">Sakai Brainstorming</div>
-    <div class="status">Connecting…</div>
-  </div>
-
-  <div class="main">
-    <div id="frame-content">
-      <!-- CONTENT -->
-    </div>
-  </div>
-
+  <header>
+    <strong>Sakai Brainstorming</strong>
+    <span>Offline preview · Selections stay here. Reply in chat with your choice.</span>
+  </header>
+  <main>
+    <fieldset>
+      <legend>Which layout makes the comparison easier?</legend>
+      <div class="cards">
+        <div class="card">
+          <label>
+            <input type="radio" name="layout" value="a"><strong>A · Side by side</strong>
+            <span class="card-image" style="flex-direction: row; margin-top: 1rem">
+              <span class="mock-content">First</span>
+              <span class="mock-content">Second</span>
+            </span>
+          </label>
+        </div>
+        <div class="card">
+          <label>
+            <input type="radio" name="layout" value="b"><strong>B · Stacked</strong>
+            <span class="card-image" style="margin-top: 1rem">
+              <span class="mock-content">First</span>
+              <span class="mock-content">Second</span>
+            </span>
+          </label>
+        </div>
+      </div>
+    </fieldset>
+  </main>
 </body>
 </html>

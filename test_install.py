@@ -1,5 +1,6 @@
 """Exercise installation and discovery without touching live profiles or history."""
 
+from html.parser import HTMLParser
 import os
 from pathlib import Path
 import re
@@ -13,6 +14,36 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent
 SKILLS = ROOT / "skills"
+
+
+class OfflinePreviewTest(unittest.TestCase):
+    def test_brainstorming_preview_is_self_contained(self):
+        class Preview(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.policies = []
+                self.active_content = []
+
+            def handle_starttag(self, tag, attrs):
+                attributes = dict(attrs)
+                directive = attributes.get("http-equiv", "").lower()
+                if tag == "meta" and directive == "content-security-policy":
+                    self.policies.append(attributes["content"])
+                if (tag in {"script", "iframe", "object", "embed", "form", "link"}
+                        or directive == "refresh"
+                        or any(name in {"src", "srcset", "href"} or name.startswith("on")
+                               for name in attributes)):
+                    self.active_content.append(tag)
+
+        preview = Preview()
+        preview.feed((SKILLS / "sakai-brainstorming/assets/preview.html").read_text())
+        preview.close()
+        self.assertEqual(preview.active_content, [])
+        self.assertEqual(len(preview.policies), 1)
+        directives = {part.strip() for part in preview.policies[0].split(";") if part.strip()}
+        self.assertEqual(directives, {
+            "default-src 'none'", "style-src 'unsafe-inline'", "base-uri 'none'", "form-action 'none'",
+        })
 
 
 class InstallationTest(unittest.TestCase):

@@ -212,8 +212,7 @@ companion (below) when the look itself is theirs to decide:
 - options that would look different from each other
 - a structure that's easier to see than read: a diagram, a timeline, a map
 
-Once they've accepted, use it for mockups to react to, side-by-side
-options, and throwaway prototypes they can click.
+Once they've accepted, use it for mockups and side-by-side options.
 
 **Spike to feel things out.** Agentic work is waterfall, but very, very
 fast. A quick throwaway build is often the cheapest way to learn what
@@ -336,15 +335,14 @@ superpowers:writing-plans and no other skill.
 
 ## Visual Companion
 
-A browser tab for showing mockups, diagrams, and prototypes. It's a
-tool, not a mode: accepting it doesn't send every question to the
-browser.
+Use a self-contained offline preview for mockups and diagrams. Keep
+decisions in chat. The preview sends no selections back to the agent.
 
 **Offer it just-in-time.** Offer it the first time one of the moments
 above comes up, never upfront. The offer is its own message with nothing
 else in it:
 
-> "This might be easier if I show you. Want me to open a browser tab with some mockups?"
+> "Would you like to compare a few mockups in an offline preview?"
 
 If they decline, stay in text and don't offer again unless they raise it.
 
@@ -353,8 +351,7 @@ Mockups, layouts, diagrams, and side-by-side designs go in the browser.
 Requirements, scope, tradeoffs, and conceptual choices stay in text. A
 question about a UI topic isn't automatically a visual question.
 
-If they accept, read `visual-companion.md` in this directory before
-starting the server.
+If they accept, follow the [offline preview guide](visual-companion.md).
 
 ## Attribution
 
